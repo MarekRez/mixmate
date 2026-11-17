@@ -476,3 +476,19 @@ Each entry contains:
 3. Info, process: the tests were not seen failing first (see above). No defect.
 
 **SPEC acceptance criteria:** proven by tests: 1.2 (staples not listed), 2.1 (all non-staple ingredients, grouped), 2.2 (one change switches the stored state back and forth), 2.4 (case-insensitive filtering, a cleared value as an empty query, and the empty-result message). **For the author to check manually (nothing was looked at on a screen):** how the tab bar, icons and the list look and feel on a phone and in the browser, touch target size, that the state of a toggle is clearly visible (2.2), that typing filters while the user types (2.4), that the selection survives closing and reopening the app (2.3), and that Discover reflects the change (2.2, only after step 6).
+
+---
+
+## 2026-11-17 - Author decision: how screens wait for the stored user state
+
+**Tool:** Claude Code (Claude Sonnet 5.5), VS Code extension. The question was asked by the orchestrator with `AskUserQuestion`, the first time the new rule in the `/implement` skill was used.
+
+**Question (from the verifier's finding on step 5):** the Ingredients page is shown before `UserStateService.ready` resolves, so a very fast tap on a cold start could store the wrong state, and a toggle could show a state that differs from the stored one. The same risk applies to the screens of steps 6 to 8. Options: a `loaded` signal and a rule for all screens (recommended), fix step 5 right away, or accept the risk.
+
+**Decision of the author:** a `loaded` signal and a rule for all screens.
+
+**Output:** `DESIGN.md`:
+- section 8: `UserStateService` also has `loaded()` (`false` until `ready` resolves). Every screen that reads the user state shows its content, including empty states, only when `loaded()` is `true`.
+- section 14, step 6: first adds `loaded()` to `UserStateService`, and changes the Ingredients page to follow the rule. Step 5 stays `done`.
+
+**Not done:** the verifier's second, low finding (the "app routes" test only checks that each child route has a `loadComponent` or `redirectTo`, so a route to the wrong page would not be caught) was left out of the question, because it is about a test detail. It can be fixed in step 6 or later.
