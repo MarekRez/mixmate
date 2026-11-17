@@ -32,7 +32,9 @@ Step 4 is done by a pipeline, one numbered step of `DESIGN.md` (section 14) per 
 - The verifier runs tests, build and lint itself, compares the diff with the design and the SPEC acceptance criteria, and returns PASS or FAIL. A FAIL caused by the design stops the run, and the author fixes the design.
 - When a decision about the direction of the implementation is needed that the design does not make, the orchestrator asks the author with `AskUserQuestion` (the subagents cannot ask). The answer is written into `DESIGN.md` as a separate `docs:` commit.
 - After a PASS the orchestrator commits (the author has allowed commits). It never pushes.
-- The author still checks every screen manually against the SPEC acceptance criteria (step 5 above).
+- Test-first is mandatory. The implementer must show a "Red run" (the failure it saw before writing the code) in its report, and the verifier fails a run without a credible one.
+- For steps with a screen, both agents check the app in a headless browser with the Playwright CLI (`DESIGN.md`, section 13.2). It was chosen as the cheapest option in tokens. A screen check runs outside the repository and must leave it unchanged.
+- The author still checks what a browser cannot show against the SPEC acceptance criteria (step 5 above): haptics, the camera, the Android app, the iPhone PWA and the feel of a real touch.
 
 If an open question in `SPEC.md` blocks the implementation, ask the author instead of guessing.
 
@@ -74,7 +76,7 @@ Development happens on Windows. There is no Mac.
 
 Angular CLI 22 requires Node.js 24.15 or newer (or 22.22.3+). Node is managed with nvm-windows. The active version must be a complete install: check that `node -v`, `npm -v` and `npx -v` all work. The MCP servers (`angular-cli`, `chrome-devtools-mcp`) are started through `npx`, so they fail with "Connection closed" when `npx` is missing or `ng` refuses an old Node.
 
-Known problem on the author's machine: the nvm folder `v24.19.0` contains only `node.exe` (no npm or npx), so `nvm use 24.19.0` breaks `npx`. Until it is reinstalled, do not switch to it.
+On the author's machine Node 24.19.0 (with npm and npx) is the active version. An earlier broken install of it was reinstalled on 2026-11-08.
 
 The application is delivered in two forms from the same code:
 

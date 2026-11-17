@@ -68,3 +68,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Playwright CLI output (screen checks should run outside the repository)
+.playwright-cli/

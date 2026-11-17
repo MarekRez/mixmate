@@ -132,8 +132,11 @@ Only after PASS. The author has allowed commits, so:
 
 Then produce the hand-off for the author: a summary of the change, the
 step in the design document, the final Verification Report, the deviations
-from the plan, and the list of SPEC acceptance criteria that the author
-must check manually (taken from the Verification Report).
+from the plan, the paths of the screenshots from the verifier's screen
+check (so that the author can look at them), and the list of SPEC
+acceptance criteria that the author must check manually (taken from the
+Verification Report). That list now holds only what a browser cannot show:
+the device, the touch and native features.
 
 Throughout: keep a short log of every round (who ran, what verdict,
 what was sent back). Include that log in the final output.
