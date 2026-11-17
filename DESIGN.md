@@ -259,7 +259,7 @@ State is exposed as read-only Angular signals. Methods change the state.
 |---|---|---|---|
 | `IngredientService` | all ingredients (`ingredients()`, staples included) | `getById(id)`; `search(query)` returns non-staple ingredients whose name contains the query; `listByCategory(query?)` returns `IngredientGroup[]` (`{category, ingredients}`) of non-staple ingredients in the SPEC category order, optionally filtered by the same name query, and leaves out empty groups | 1.2, 2.1, 2.4 |
 | `CocktailService` | all cocktails (`cocktails()`) | `getById(id)`; `search(query?, method?)` filters by name (case-insensitive) and by preparation method, and returns the whole catalogue when both are empty | 1.1, 4.3, 4.4 |
-| `CocktailMatcherService` | matches for all cocktails, recalculated automatically when the available ingredients change | match one cocktail against a set of available IDs (pure function) | 3.1, 3.2, 4.2 |
+| `CocktailMatcherService` | `matches()`: one `CocktailMatch` per cocktail, in catalogue order. `canMake()` and `missingOne()`: the matches with status `can-make` and `missing-one`, each sorted by cocktail name A to Z. All three are recalculated automatically when the available ingredients change. | `getMatch(cocktailId)` returns the match of one cocktail, or `undefined` for an unknown id. The matching rule is **not** a method of this service: it is the standalone pure function `matchCocktail(cocktail, availableIds, stapleIds)` in `core/services/cocktail-matcher.ts` (section 6), and the service only calls it. | 3.1, 3.2, 4.2 |
 | `UserStateService` | `availableIngredientIds()`, `favouriteCocktailIds()`, `cocktailPhotos()`; and `ready`, a `Promise<void>` that resolves when the stored values are loaded | `toggleIngredient(id)`, `toggleFavourite(id)` and `setPhoto(cocktailId, fileName \| null)` (`null` removes the reference). All three are `async` and return `Promise<void>`, because they save to Preferences. | 2.2, 2.3, 6.1, 6.2, 7.2 |
 | `PreparationTimerService` | remaining seconds (or none if no timer is running) | start for a cocktail; cancel | 5.1, 5.2 |
 | `CameraService` | none | take a photo for a cocktail (returns the file name, or nothing if cancelled or denied); get a displayable URL for a photo file | 7.1, 7.2 |
@@ -389,7 +389,7 @@ Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run i
 | 3 | `UserStateService` on Capacitor Preferences: available ingredients, favourites, photo references (the photo map is only stored here). Add `@capacitor/preferences`. Corrupted or unknown stored values give empty defaults. | 2.2, 2.3, 6.1 (state only) | `core/services/`, `package.json` | done |
 | 4 | `CocktailMatcherService`: signals with the matches for all cocktails, recalculated when the available ingredients change. It only calls `matchCocktail`. | 3.1, 3.2, 4.2 (wiring only) | `core/services/` | done |
 | 5 | App shell and Ingredients page: tab bar with four tabs, lazy routes, placeholder pages for the other tabs, the Ingredients screen. Remove the Ionic starter `home` page. | 2.1, 2.2, 2.4 | `features/tabs/`, `features/ingredients/`, `app.routes.ts` | open |
-| 6 | Cocktail card component and Discover page, including the empty states | 3.1, 3.2, 3.3 | `shared/components/cocktail-card/`, `features/discover/` | open |
+| 6 | First extend `CocktailMatcherService` with `canMake()`, `missingOne()` and `getMatch(cocktailId)` exactly as in section 8 (test first). Then the cocktail card component and the Discover page, including the empty states. Screens use these signals and never filter or sort `matches()` themselves. | 3.1, 3.2, 3.3 | `core/services/`, `shared/components/cocktail-card/`, `features/discover/` | open |
 | 7 | Cocktail detail page with the missing-ingredient highlighting and the favourite toggle | 4.1, 4.2, 6.1 | `features/cocktail-detail/` | open |
 | 8 | Cocktails page (search and method filter) and Favourites page | 4.3, 4.4, 6.2 | `features/cocktails/`, `features/favourites/` | open |
 | 9 | `PreparationTimerService` and the timer on the detail page, with Capacitor Haptics and the on-screen end | 5.1, 5.2 | `core/services/`, `features/cocktail-detail/` | open |
@@ -399,6 +399,8 @@ Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run i
 Rules for all steps:
 - Follow the structure in section 7 and the service interface in section 8. A step must not change a data model or a service interface from this document. If a step cannot be done as written, the agent records a deviation, and the author changes the design afterwards.
 - Add a dependency only when the step names it above.
+- The value of Ionic's `ion-searchbar` can be `null` or `undefined` (for example when it is cleared). A page converts it to an empty string (`value ?? ''`) before it calls a `search` method, and the services keep a plain `string` parameter.
+- If a step needs a decision about the direction of the implementation that this document does not make, the agent records it as an open question in its report instead of choosing silently. The orchestrator then asks the author.
 - Steps 5 to 10 add screens, so they must follow the UI/UX rules in `agents/claude.md` (large touch targets, mobile layout) and use Ionic components.
 
 ---

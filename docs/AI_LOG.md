@@ -424,3 +424,28 @@ Each entry contains:
 2. Step 14 says "signals" (plural), but the service has only `matches`. Steps 6, 7 and 8 need the `can-make` and `missing-one` lists and one match by cocktail ID. If the design does not say where these are derived, each screen could filter `matches()` its own way (for example a different sort order). The implementer made the same remark.
 
 **SPEC acceptance criteria:** proven by tests: the logic of 3.1 (`can-make`, optional ingredients ignored), 3.2 (`missing-one` with the missing id, `missing-many`), 1.2 (staples never missing) and the data behind 4.2. For the author to check manually: everything shown on screens, that is the sections and cards of Discover (3.1, 3.2, step 6) and the highlighting and "optional" label in the recipe (4.2, step 7).
+
+---
+
+## 2026-11-17 - Close the design gaps found in step 4, and let the skill ask the author
+
+**Tool:** Claude Code (Claude Sonnet 5.5), VS Code extension
+
+**Request:** The author asked to write down the findings of step 4, fill the design gaps, and make the `/implement` skill ask a question (with `AskUserQuestion`) whenever a decision about the direction of the implementation is needed.
+
+**Output:**
+- `DESIGN.md`:
+  - Section 8: `CocktailMatcherService` now has `matches()`, `canMake()`, `missingOne()` (sorted by cocktail name A to Z) and `getMatch(cocktailId)`. The table now says that the matching rule is the standalone function `matchCocktail`, not a method of the service.
+  - Section 14, step 6: first extends the matcher service with these members (test first), and screens never filter or sort `matches()` themselves. Step 4 stays `done`.
+  - Section 14, rules: a page converts the `null` of `ion-searchbar` to an empty string before calling `search`, and an agent records a direction decision as an open question instead of choosing silently.
+- `.claude/skills/implement/SKILL.md` - new section "Asking the author": when to ask (partial status or open questions, a deviation that replaces an interface or data format, design findings, step 0 problems, reached limits), how to ask (one question per decision, 2-4 options, the recommended one first, the finding stated in the question), and what to do after the answer (write the decision into the design as its own `docs:` commit, and log it). Steps 0, 3 and 4 refer to it.
+- `.claude/agents/implementer.md` - writes direction decisions under "Open questions" instead of choosing silently, because the subagents cannot ask the user.
+- `agents/claude.md` - one line about it in the pipeline description.
+
+**Decisions (by the AI, to be confirmed by the author):**
+- The lists are derived inside the matcher service, not on each screen, so that the sort order cannot differ between screens.
+- Sort order of `canMake()` and `missingOne()`: by name A to Z.
+- The new members are added in step 6, where a screen first needs them, so that step 4 does not have to be reopened.
+- An answer of the author that changes the design is written into `DESIGN.md` by the orchestrator, as the smallest edit and as a separate commit. This is a change from the earlier rule that the orchestrator only edits the step status and the log. `SPEC.md` is never changed by it.
+
+**Not verified:** the new skill text has not been run yet. Like earlier skill changes, it works only after a restart of the session.
