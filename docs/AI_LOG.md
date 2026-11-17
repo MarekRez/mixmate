@@ -303,3 +303,33 @@ Each entry contains:
 - Risk R5 is written down: unit tests, build and lint cannot show that a screen looks right, so the author still checks the UI manually.
 
 **Not verified:** the pipeline has not been run yet. Project agents and skills are loaded when a session starts, so the session has to be restarted before `/implement DESIGN.md 2` can be tried.
+
+---
+
+## 2026-11-17 - First pipeline run: `/implement DESIGN.md 2` (data services)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author ran `/implement DESIGN.md 2`, which is DESIGN.md implementation step 2: `IngredientService` and `CocktailService` (logic of SPEC features 2.1, 2.4, 4.3, 4.4).
+
+**Round log:**
+1. Orchestrator: step 0 passed (all required sections present, step 1 `done`, step 2 `open`, clean tree, Node and `npx` working). BASE = `be7183c`.
+2. Implementer, round 1: status complete. 4 new files, 55 tests, build and lint green.
+3. Orchestrator: `git add -A`, diff of 4 files (261 lines) passed to a new verifier.
+4. Verifier, round 1: **PASS**. It ran the tests, build and lint itself (55 tests, exit 0, exit 0), and found the plan fully followed.
+
+**Output:** `src/app/core/services/ingredient.service.ts`, `cocktail.service.ts` and their `.spec.ts` files (26 new tests). Commit `feat: add ingredient and cocktail data services`.
+
+**Deviations from the plan (reported by the implementer, accepted by the verifier):**
+- File names were not given in the design: `ingredient.service.ts`, `cocktail.service.ts`.
+- `IngredientService.listByCategory` takes an optional search query, and the type `IngredientGroup` is exported. Neither is in DESIGN.md section 8. The reason is that the Ingredients page (step 5) can then combine search and grouping without repeating the filter.
+
+**Verifier findings (not fixed in this run):**
+1. Minor: `search(query = '')` in both services handles `undefined` but not `null`. The value of Ionic's `ion-searchbar` can be `null`. The compiler will force steps 5 and 8 to handle it, but those steps should do it deliberately.
+2. Info: the extra `listByCategory(query)` and `IngredientGroup` should be written into DESIGN.md section 8 if the author accepts them. The orchestrator did not change the design, because that is the author's decision.
+
+**SPEC acceptance criteria:** the data side of 1.2, 2.1, 2.4, 4.3 and 4.4 is proven by tests. The screens (messages, filtering while typing, filter control) are for steps 5 and 8, and the author checks them manually. Nothing in this step can be checked by hand yet.
+
+**Notes about the pipeline itself:**
+- The skill arguments were not substituted correctly (`$1` showed as `2` and `$2` stayed literal), so the orchestrator read the document and step from the command text.
+- The verifier mostly confirmed what the tests already show. Its extra value was the null-handling finding and the check that the tests would fail on wrong logic.
