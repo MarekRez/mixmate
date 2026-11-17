@@ -383,3 +383,20 @@ Each entry contains:
 4. Noise: `package-lock.json` has about 35 removed `"peer": true` flags and an added optional `@emnapi/runtime` entry. This comes from npm 11, no installed version changed.
 
 **SPEC acceptance criteria:** proven by tests: 2.3 (the selection survives a simulated restart, and missing or corrupted data gives an empty selection without a crash), 6.1 (favourites survive a simulated restart), and the reference part of 7.2. For the author to check manually later: a real restart on a device or the PWA (2.3, 6.1, 7.2), the visible toggle (2.2, step 5), "Discover reflects the change" (2.2, steps 4 and 6), and the favourite toggle on the detail (6.1, step 7).
+
+---
+
+## 2026-11-17 - Record the user state interface in DESIGN.md
+
+**Tool:** Claude Code (Claude Sonnet 5.5), VS Code extension
+
+**Request:** The author agreed to write the verifier's design-gap finding from step 3 into the design before step 4.
+
+**Output:** `DESIGN.md`, section 8:
+- the `UserStateService` row now lists `ready`, the `async` methods with `Promise<void>` and `setPhoto(cocktailId, fileName | null)`;
+- a note says that screens that show an empty state (Discover, Favourites) must wait for `ready`, and that computed values need no special handling;
+- a note says that saving can fail after the state has changed, and callers may ignore it.
+
+**Decision (by the AI, to be confirmed):** the rule "wait for `ready`" is written for screens only (steps 6 and 8), so step 4 (`CocktailMatcherService`) is not affected.
+
+**Left open:** the `null` value of `ion-searchbar` (steps 5 and 8) is not in the design yet.
