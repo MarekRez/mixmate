@@ -351,3 +351,35 @@ Each entry contains:
 **Not verified:** the new skill text has not been run, because skills are loaded when a session starts. The next `/implement` run (after a restart) shows whether it works.
 
 **Left open:** the verifier's remark that Ionic's `ion-searchbar` value can be `null`, so steps 5 and 8 must coerce it to an empty string. It is not written into the design.
+
+---
+
+## 2026-11-17 - Pipeline run: `/implement DESIGN.md 3` (user state service)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author ran `/implement DESIGN.md 3`, which is DESIGN.md implementation step 3: `UserStateService` on Capacitor Preferences (state side of SPEC features 2.2, 2.3, 6.1). This was the first run with the fixed argument handling, and it worked.
+
+**Round log:**
+1. Orchestrator: step 0 passed (all sections present, steps 1 and 2 `done`, step 3 `open`, clean tree, Node and `npx` working). BASE = `14b6ff0`.
+2. Implementer, round 1: status complete. It installed `@capacitor/preferences` 8.0.1 and wrote the spec first (it failed for the expected reason), then the service. 72 tests, build and lint green.
+3. Orchestrator: `git add -A`, then diff passed to a new verifier (the `package-lock.json` part was abbreviated to its changed lines, and the verifier could read the full diff itself).
+4. Verifier, round 1: **PASS**. It ran tests, build and lint itself (72 tests, build and lint without errors) and the index was unchanged afterwards.
+
+**Output:** `src/app/core/services/user-state.service.ts` and its spec (17 tests), `src/app/core/models/user-state.ts`, `package.json` and `package-lock.json`. Commit `feat: add user state service on Capacitor Preferences`.
+
+**Deviations from the plan (reported by the implementer, accepted by the verifier):** none of them changes an existing interface or data model.
+- The service has a `ready: Promise<void>`, because Preferences is asynchronous. Until it resolves, the signals are empty.
+- The methods are `async` and return `Promise<void>`.
+- `setPhoto(cocktailId, null)` removes the reference (needed by DESIGN section 12).
+- The service injects `IngredientService` and `CocktailService` to drop ids that are not in the dataset.
+- Loading also removes duplicates and non-string values.
+- The `UserState` type file is outside the step's "Touches" list, but section 7 puts it there.
+
+**Verifier findings (not fixed in this run):**
+1. Design gap: DESIGN section 8 does not mention `ready`, the `Promise<void>` return types or `setPhoto(id, null)`. If the matcher or Discover (steps 4 and 6) does not wait for `ready`, a user with saved ingredients would briefly see the "no ingredients selected" empty state on every cold start. The author should record these in section 8 before step 4.
+2. Low: the signal is updated before the save is awaited. If saving fails (for example blocked `localStorage` in iOS private mode), the method rejects after the in-memory state has changed, and a caller that does not catch it gets an unhandled rejection. No test covers it. Acceptable for the MVP.
+3. Low: the `UserState` interface is not used by the service yet.
+4. Noise: `package-lock.json` has about 35 removed `"peer": true` flags and an added optional `@emnapi/runtime` entry. This comes from npm 11, no installed version changed.
+
+**SPEC acceptance criteria:** proven by tests: 2.3 (the selection survives a simulated restart, and missing or corrupted data gives an empty selection without a crash), 6.1 (favourites survive a simulated restart), and the reference part of 7.2. For the author to check manually later: a real restart on a device or the PWA (2.3, 6.1, 7.2), the visible toggle (2.2, step 5), "Discover reflects the change" (2.2, steps 4 and 6), and the favourite toggle on the detail (6.1, step 7).
