@@ -333,3 +333,21 @@ Each entry contains:
 **Notes about the pipeline itself:**
 - The skill arguments were not substituted correctly (`$1` showed as `2` and `$2` stayed literal), so the orchestrator read the document and step from the command text.
 - The verifier mostly confirmed what the tests already show. Its extra value was the null-handling finding and the check that the tests would fail on wrong logic.
+
+---
+
+## 2026-11-17 - Fix skill arguments and record the step 2 interface in DESIGN.md
+
+**Tool:** Claude Code (Claude Sonnet 5.5), VS Code extension
+
+**Request:** After the first pipeline run the author accepted the implementer's extra interface and asked to fix the argument handling of `/implement`.
+
+**Findings:** Skill arguments are numbered from zero. In `/implement DESIGN.md 2`, `$1` was therefore the step (`2`) and `$2` did not exist. The teacher's example uses `$1` and `$2`, which would have the same problem here.
+
+**Output:**
+- `.claude/skills/implement/SKILL.md` - the skill now reads the whole `$ARGUMENTS` string as "path, then step number", and no longer uses positional placeholders.
+- `DESIGN.md` (section 8) - the author-approved interface of the two data services is written down: `getById`, `search`, `listByCategory(query?)` with the `IngredientGroup` type, and `search(query?, method?)`.
+
+**Not verified:** the new skill text has not been run, because skills are loaded when a session starts. The next `/implement` run (after a restart) shows whether it works.
+
+**Left open:** the verifier's remark that Ionic's `ion-searchbar` value can be `null`, so steps 5 and 8 must coerce it to an empty string. It is not written into the design.

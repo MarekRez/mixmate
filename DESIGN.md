@@ -257,8 +257,8 @@ State is exposed as read-only Angular signals. Methods change the state.
 
 | Service | State (read-only) | Methods | Features |
 |---|---|---|---|
-| `IngredientService` | all ingredients | get ingredient by ID; list non-staple ingredients by category; search by name | 1.2, 2.1, 2.4 |
-| `CocktailService` | all cocktails | get cocktail by ID; search by name and filter by method | 1.1, 4.3, 4.4 |
+| `IngredientService` | all ingredients (`ingredients()`, staples included) | `getById(id)`; `search(query)` returns non-staple ingredients whose name contains the query; `listByCategory(query?)` returns `IngredientGroup[]` (`{category, ingredients}`) of non-staple ingredients in the SPEC category order, optionally filtered by the same name query, and leaves out empty groups | 1.2, 2.1, 2.4 |
+| `CocktailService` | all cocktails (`cocktails()`) | `getById(id)`; `search(query?, method?)` filters by name (case-insensitive) and by preparation method, and returns the whole catalogue when both are empty | 1.1, 4.3, 4.4 |
 | `CocktailMatcherService` | matches for all cocktails, recalculated automatically when the available ingredients change | match one cocktail against a set of available IDs (pure function) | 3.1, 3.2, 4.2 |
 | `UserStateService` | available ingredient IDs, favourite cocktail IDs, cocktail photos | toggle ingredient; toggle favourite; set the photo for a cocktail | 2.2, 2.3, 6.1, 6.2, 7.2 |
 | `PreparationTimerService` | remaining seconds (or none if no timer is running) | start for a cocktail; cancel | 5.1, 5.2 |
