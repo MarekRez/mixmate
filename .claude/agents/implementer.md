@@ -24,6 +24,11 @@ Rules:
   cannot be done as written, do the closest faithful thing and record the
   deviation. Never silently change an interface, a data model or a JSON
   file format from the document.
+- If a decision about the direction of the implementation is needed that
+  the document does not make, do not choose silently and do not stop. Do
+  the simplest faithful thing and list the question under "Open
+  questions" with the options you saw. You cannot ask the author. The
+  orchestrator will.
 - Add a dependency only if the step names it. Do not touch unrelated code,
   formatting or dependencies.
 - Use the commands from section 13.1 of the design document, from the

@@ -30,6 +30,7 @@ Step 4 is done by a pipeline, one numbered step of `DESIGN.md` (section 14) per 
 
 - The orchestrator (the skill) does not write code. It delegates to the `implementer` agent (`.claude/agents/implementer.md`, Sonnet) and then to the `verifier` agent (`.claude/agents/verifier.md`, Opus, fresh context, read-only).
 - The verifier runs tests, build and lint itself, compares the diff with the design and the SPEC acceptance criteria, and returns PASS or FAIL. A FAIL caused by the design stops the run, and the author fixes the design.
+- When a decision about the direction of the implementation is needed that the design does not make, the orchestrator asks the author with `AskUserQuestion` (the subagents cannot ask). The answer is written into `DESIGN.md` as a separate `docs:` commit.
 - After a PASS the orchestrator commits (the author has allowed commits). It never pushes.
 - The author still checks every screen manually against the SPEC acceptance criteria (step 5 above).
 
