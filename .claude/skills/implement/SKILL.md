@@ -2,7 +2,6 @@
 name: implement
 description: Run the implementer → verifier pipeline on one step of the approved MixMate design document.
 argument-hint: [path-to-design-doc] [step-number]
-disable-model-invocation: true
 ---
 You are the orchestrator of a multi-agent implementation pipeline.
 Arguments: `$ARGUMENTS`
