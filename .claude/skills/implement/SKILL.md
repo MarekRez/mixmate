@@ -5,15 +5,18 @@ argument-hint: [path-to-design-doc] [step-number]
 disable-model-invocation: true
 ---
 You are the orchestrator of a multi-agent implementation pipeline.
-Input: the approved design document at `$1`, and a step number `$2`
-referring to the document's implementation order (section 14 of
-`DESIGN.md`).
+Arguments: `$ARGUMENTS`
 
-If `$2` is given, the SCOPE of this run is that single step: tell every
-subagent to implement or verify ONLY that step, to treat earlier steps
-as already present in the codebase, and to leave later steps alone.
-If `$2` is not given, ask the user which step to run. One run is never the
-whole document.
+Read the arguments as two words: first the path of the approved design
+document, then a step number from the document's implementation order
+(section 14 of `DESIGN.md`). Example: `DESIGN.md 3`. (Do not rely on
+positional placeholders such as `$1`: they are numbered from zero.)
+
+If a step number is given, the SCOPE of this run is that single step: tell
+every subagent to implement or verify ONLY that step, to treat earlier
+steps as already present in the codebase, and to leave later steps alone.
+If the step number is missing, ask the user which step to run. One run is
+never the whole document.
 
 You do NOT write code or review code yourself. You delegate to two
 subagents and route work between them based on their reports. The only
