@@ -39,9 +39,9 @@ Do the following, in order:
    check it, for example on a phone.
 4. If the step adds or changes a screen, check it yourself in the browser,
    as described in section 13.2 of the design document (Playwright CLI,
-   phone size 390 x 844, text commands first, at most one screenshot per
-   screen, and read the console). Do not rely on the report's "Screen
-   check". Check every acceptance criterion of the step that a browser can
+   both the iPhone profile and the Android profile, text commands first,
+   at most one screenshot per screen and profile, and read the console).
+   Do not rely on the report's "Screen check". Check every acceptance criterion of the step that a browser can
    show, including empty states, and look at the screenshot for layout,
    readability, touch target size and states that are not visible. Close
    the browser and stop the dev server afterwards, and confirm with
