@@ -449,3 +449,30 @@ Each entry contains:
 - An answer of the author that changes the design is written into `DESIGN.md` by the orchestrator, as the smallest edit and as a separate commit. This is a change from the earlier rule that the orchestrator only edits the step status and the log. `SPEC.md` is never changed by it.
 
 **Not verified:** the new skill text has not been run yet. Like earlier skill changes, it works only after a restart of the session.
+
+---
+
+## 2026-11-17 - Pipeline run: `/implement DESIGN.md 5` (app shell and Ingredients page)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill, started by the assistant after the author said "krok 5"), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author asked for step 5: the four-tab app shell and the Ingredients page (SPEC features 2.1, 2.2, 2.4). This is the first step with screens.
+
+**Round log:**
+1. Orchestrator: step 0 passed (steps 1-4 `done`, step 5 `open`, clean tree). BASE = `651346d`.
+2. Implementer, round 1: status complete. 20 files changed (16 added, 1 changed, 4 removed). 85 tests, build and lint green. It reported that test-first was only partly followed: the specs were written first, but the implementation was written before the first test run, so the specs were never seen failing for the "no implementation" reason.
+3. Orchestrator: `git add -A`, diff passed to a new verifier.
+4. Verifier, round 1: **PASS**. It ran tests, build and lint itself (85 tests, build and lint without errors) and found the plan fully followed. It read the tests critically and confirmed most of them would fail on wrong logic.
+
+**Output:**
+- `src/app/features/tabs/` (tab bar, routes), `src/app/features/ingredients/` (page and spec), placeholder pages in `discover/`, `cocktails/` and `favourites/`, and `app.routes.ts`. The starter `home` page was removed.
+- 11 new tests: 9 for the Ingredients page and 2 for the tabs and routes. Commit `feat: add app shell and ingredients page`.
+
+**Deviations from the plan:** none to interfaces, models or JSON formats. The process deviation about test-first is stated above. The placeholder pages are outside the step's "Touches" column, but the step text asks for them.
+
+**Verifier findings:**
+1. Low, implementation: the page renders before `UserStateService.ready` resolves. A very fast tap on cold start (a few milliseconds) can store the wrong state, and the toggle can show a state that differs from the stored one. Needs a design decision (see the question below).
+2. Low, test weakness: the "app routes" test only checks that each child route has a `loadComponent` or a `redirectTo`. A route that loaded the wrong page would not be caught. No such error exists now.
+3. Info, process: the tests were not seen failing first (see above). No defect.
+
+**SPEC acceptance criteria:** proven by tests: 1.2 (staples not listed), 2.1 (all non-staple ingredients, grouped), 2.2 (one change switches the stored state back and forth), 2.4 (case-insensitive filtering, a cleared value as an empty query, and the empty-result message). **For the author to check manually (nothing was looked at on a screen):** how the tab bar, icons and the list look and feel on a phone and in the browser, touch target size, that the state of a toggle is clearly visible (2.2), that typing filters while the user types (2.4), that the selection survives closing and reopening the app (2.3), and that Discover reflects the change (2.2, only after step 6).
