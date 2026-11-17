@@ -374,7 +374,35 @@ The implementer and the verifier agents use exactly these commands, from the rep
 
 - All of the first three must pass before an agent reports. Failing tests must never be disabled, skipped or deleted.
 - Node.js 24.15 or newer is required. If `npx ng` complains about the Node version, stop and report it. Do not work around it.
-- Component tests for pages are allowed, but a green build, lint and unit tests do not prove that a screen looks and feels right. The author checks screens manually against the acceptance criteria in SPEC.md (see risk R5).
+- Component tests for pages are allowed, but a green build, lint and unit tests do not prove that a screen looks and feels right. For screens, the agents also check the app in a headless browser (section 13.2). What a browser cannot show is checked manually by the author against the acceptance criteria in SPEC.md (see risk R5).
+
+### 13.2 Screen check in a browser (steps 5 to 10)
+
+The tool is the **Playwright CLI** (`playwright-cli`, package `@playwright/cli`), installed globally on the author's machine together with a headless Chromium. It was chosen because it costs the fewest tokens:
+- a command prints a few lines, and the page snapshot (about 4 kB for the whole Ingredients page), the console log and the screenshots (about 26 kB) are written to files that the agent opens only when needed;
+- it adds no tool definitions to the agent's context, while the Chrome DevTools MCP server adds 32 and needs Chrome started with a debugging port;
+- it runs from Bash, so every subagent can use it.
+
+The "Claude in Chrome" extension drives the author's own browser, so subagents and unattended runs cannot use it.
+
+Commands (Bash):
+
+| Purpose | Command |
+|---|---|
+| Start the app | from the repository root, in the background: `npx ng serve --port 4300 --no-open`, output to a log file in the temp folder. Wait until `curl http://localhost:4300/` returns 200. If port 4300 is already in use, stop that server first. |
+| Open a page at phone size | `playwright-cli -s=<name> open <url>`, then `playwright-cli -s=<name> resize 390 844` |
+| Read the page | `snapshot` (the text tree is saved to a file, so search it with `grep`), or `find "<text>"`, which prints only the matches with their context. `find` is the cheapest way to check texts and states such as `[checked]`. |
+| Act | `click <ref>`, `fill <ref> "<text>"`, `press <key>`, `goto <url>`, `reload`. The refs come from the last snapshot. |
+| Look at it | `screenshot --filename=<name>.png`, then read the file with the Read tool |
+| Finish | `playwright-cli -s=<name> close`, then stop the dev server: find the process with `netstat -ano \| grep ":4300 .*LISTENING"` and run `taskkill //PID <pid> //T //F` |
+
+Rules:
+- Run the `playwright-cli` commands from a temporary folder **outside the repository**. The tool writes `.playwright-cli/` and the screenshots into the current folder, and the repository must stay unchanged (`git status`).
+- Use the text commands first. Take at most one screenshot per screen (390 x 844) and look at it only to judge layout, readability, touch target size and whether a state is clearly visible. Do not print whole snapshot files. `playwright-cli --help` (7.7 kB) is only for an unclear command.
+- Check the browser console for errors.
+- Always close the browser and stop the server before reporting.
+
+What it can prove: texts, states, filtering, navigation, persistence after a reload (Preferences uses `localStorage` in the browser), and console errors. What it cannot prove: haptics, the native camera, the Android app, installing the iPhone PWA, and the feel of a real touch. Those stay manual (section 13 and risk R5). The browser is Chromium, not iPhone Safari.
 
 ---
 
@@ -413,7 +441,7 @@ Rules for all steps:
 | R2 | Image licences (CC BY, CC BY-SA) require attribution when the app is published. | Accepted, because the app is not published (SPEC, "Out of scope"). Must be fixed before any publication. |
 | R3 | Capacitor plugins behave differently on Android and on the web (storage, camera, haptics). Unit tests run only the web side. | Services hide the difference (sections 8 and 10). Native behaviour is tested manually (section 13). |
 | R4 | On the iPhone the PWA keeps data in browser storage, which is lost if the user clears the Safari data of the app. | Accepted for version 1. |
-| R5 | Unit tests, build and lint cannot show that a screen looks and feels right, and no automated end-to-end tests exist. | The author checks every UI step manually against the SPEC acceptance criteria. The verifier checks the code and the tests only. |
+| R5 | Unit tests, build and lint cannot show that a screen looks and feels right, and no automated end-to-end tests exist. | Both agents check the screens of steps 5 to 10 in a headless browser (section 13.2). The author still checks what a browser cannot show: haptics, the camera, the Android app, the iPhone PWA and the feel of a touch. |
 | R6 | The Angular CLI refuses to run on Node versions older than 24.15 (and a broken nvm install breaks `npx`). | Documented in `agents/claude.md`. Agents report the problem and do not work around it. |
 | R7 | A pipeline run is as good as the design document. A wrong design produces correct code for the wrong thing. | The verifier separates implementation problems from design problems and stops on design problems. The author reads the report. |
 

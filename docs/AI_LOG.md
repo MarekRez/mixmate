@@ -492,3 +492,34 @@ Each entry contains:
 - section 14, step 6: first adds `loaded()` to `UserStateService`, and changes the Ingredients page to follow the rule. Step 5 stays `done`.
 
 **Not done:** the verifier's second, low finding (the "app routes" test only checks that each child route has a `loadComponent` or `redirectTo`, so a route to the wrong page would not be caught) was left out of the question, because it is about a test detail. It can be fixed in step 6 or later.
+
+---
+
+## 2026-11-17 - Stricter test-first rule and browser screen checks for the agents
+
+**Tool:** Claude Code (Claude Sonnet 5.5), VS Code extension
+
+**Request:** The author asked to tighten the test-first rule (step 5 showed it was only partly followed), and to add a browser tool so that the agents can look at a screen and validate it. The choice between Playwright CLI, Chrome DevTools and Claude in Chrome was left to the assistant, by token efficiency.
+
+**Choice: Playwright CLI (`@playwright/cli` 0.1.23).** It was already installed globally with a headless Chromium. It was tried on the real app (step 5, port 4300, 390 x 844):
+- `open` prints about 600 characters, and the page snapshot goes to a file. The whole Ingredients page has 4.4 kB as text. The screenshot has 26 kB and was only opened once. `find "<text>"` prints only the matches.
+- The page behaved as the SPEC says: Discover opens by default, the four tabs are there, a click on the Gin switch gives `[checked]`, and the selection is still there after a reload. Typing `GIN` shows Gin and Ginger beer, `zzzz` shows "No ingredient matches your search.", and clearing the field shows all 32 non-staple ingredients. The browser console had no errors. The repository stayed unchanged, because the tool was run from a temporary folder.
+- It adds no tool definitions to the context (the Chrome DevTools MCP server has 32 tools and needs Chrome started with a debugging port, which was not running), and it works from Bash in every subagent. Claude in Chrome uses the author's own browser, so subagents and unattended runs cannot use it.
+
+**Output:**
+- `DESIGN.md`: new section 13.2 "Screen check in a browser" (commands, rules to keep tokens low, what a browser can and cannot prove), a changed note in 13.1, and a changed risk R5.
+- `.claude/agents/implementer.md`: test-first is now checkable. It needs a Red run (the failure it saw before writing the code), or a "recovered" proof (take the implementation away, see the tests fail, put it back). A test that passes the first time proves nothing. For steps with a screen it checks the screen in the browser itself. Two new lines in its report: "Red run" and "Screen check".
+- `.claude/agents/verifier.md`: it checks that the Red run is credible, and a missing or not credible one for logic code is a FAIL. It does its own screen check and does not rely on the report. Its report has two new lines ("Test-first" and "Screen check"), and acceptance criteria can now be "proven in the browser".
+- `.claude/skills/implement/SKILL.md`: the hand-off lists the screenshot paths, and the author's manual list now holds only what a browser cannot show.
+- `agents/claude.md`: the pipeline description, and the outdated note about the broken Node 24.19.0 install was replaced.
+- `.gitignore`: `.playwright-cli/`, as a safeguard.
+
+**Decisions (by the AI, to be confirmed by the author):**
+- Missing test-first evidence is a FAIL with the cause implementation (not only a finding), because the author asked for a stricter rule. Because the verifier is read-only, it can only check the evidence in the report, not the history.
+- Both agents check screens, the implementer as a self-check and the verifier independently. The verifier's check is the one that counts.
+- Playwright CLI stays a global tool and is not added to `package.json`. If it is missing, the agents report it.
+- The browser is Chromium, not iPhone Safari. The iPhone PWA, haptics, the camera, Android and the feel of a touch stay manual.
+
+**Correction of an earlier entry:** the dataset has 34 ingredients (32 non-staple and 2 staples). An earlier log entry says 33.
+
+**Not verified:** the new agent texts have not been run. They are loaded at the start of a session, so the next `/implement` after a restart is the first test. Step 5 was checked in the browser by the assistant once, as a trial, after it had passed the pipeline.
