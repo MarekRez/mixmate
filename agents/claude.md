@@ -24,6 +24,15 @@ The course requires this workflow: the human decides, the agent writes.
 4. The agent implements one SPEC feature (or one user story) at a time, following `SPEC.md` and `DESIGN.md`. Not everything at once.
 5. The author verifies the result against the feature's acceptance criteria in `SPEC.md`.
 
+### Multi-agent pipeline
+
+Step 4 is done by a pipeline, one numbered step of `DESIGN.md` (section 14) per run: `/implement DESIGN.md <step>`. It is defined in `.claude/skills/implement/SKILL.md`.
+
+- The orchestrator (the skill) does not write code. It delegates to the `implementer` agent (`.claude/agents/implementer.md`, Sonnet) and then to the `verifier` agent (`.claude/agents/verifier.md`, Opus, fresh context, read-only).
+- The verifier runs tests, build and lint itself, compares the diff with the design and the SPEC acceptance criteria, and returns PASS or FAIL. A FAIL caused by the design stops the run, and the author fixes the design.
+- After a PASS the orchestrator commits (the author has allowed commits). It never pushes.
+- The author still checks every screen manually against the SPEC acceptance criteria (step 5 above).
+
 If an open question in `SPEC.md` blocks the implementation, ask the author instead of guessing.
 
 ---
@@ -96,6 +105,15 @@ Prefer:
 - simple services for business logic.
 
 Avoid unnecessary NgModules unless required by a dependency.
+
+Angular 22 specifics (from the Angular CLI best-practices guide for this version):
+
+- Do not write `standalone: true` in decorators. It is the default.
+- Do not set `changeDetection: ChangeDetectionStrategy.OnPush`. It is the default.
+- Use `input()`, `output()` and `model()` instead of decorators, `computed()` for derived state, and `signal.set`/`update` (never `mutate`).
+- Use `inject()` instead of constructor injection. For new singleton services prefer the `@Service` decorator over `@Injectable({ providedIn: 'root' })`. If the build rejects it, use `@Injectable` and record it.
+- Use native control flow (`@if`, `@for`, `@switch`), `class` and `style` bindings instead of `ngClass` and `ngStyle`, and host bindings in the `host` object instead of `@HostBinding` and `@HostListener`.
+- Use `NgOptimizedImage` for static images, and keep the app accessible (WCAG AA, labels on controls).
 
 Keep components small and focused.
 
