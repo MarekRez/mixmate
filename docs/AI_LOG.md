@@ -400,3 +400,27 @@ Each entry contains:
 **Decision (by the AI, to be confirmed):** the rule "wait for `ready`" is written for screens only (steps 6 and 8), so step 4 (`CocktailMatcherService`) is not affected.
 
 **Left open:** the `null` value of `ion-searchbar` (steps 5 and 8) is not in the design yet.
+
+---
+
+## 2026-11-17 - Pipeline run: `/implement DESIGN.md 4` (cocktail matcher service)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author ran `/implement DESIGN.md 4`, which is DESIGN.md implementation step 4: `CocktailMatcherService` (wiring of SPEC features 3.1, 3.2, 4.2).
+
+**Round log:**
+1. Orchestrator: step 0 stopped the run. The working tree was dirty, because the author had removed `disable-model-invocation` from `.claude/skills/implement/SKILL.md`. The author asked to commit the change so that the assistant can start the pipeline itself. It was committed (`977854f`), and BASE = `977854f`.
+2. Implementer, round 1: status complete. Spec written first (it failed for the expected reason), then the service. 75 tests, build and lint green.
+3. Orchestrator: `git add -A`, diff of 2 files (90 lines) passed to a new verifier.
+4. Verifier, round 1: **PASS**. It ran tests, build and lint itself (75 tests, build and lint without errors) and found the plan fully followed.
+
+**Output:** `src/app/core/services/cocktail-matcher.service.ts` and its spec (3 tests). Commit `feat: add cocktail matcher service`. The service has one read-only computed signal, `matches`, and calls the existing `matchCocktail`, so the rule is not duplicated.
+
+**Deviations from the plan:** none.
+
+**Verifier findings (not fixed in this run), both about the design and neither a defect:**
+1. DESIGN section 8 lists "match one cocktail against a set of available IDs (pure function)" under `CocktailMatcherService`, but it exists as the standalone function `matchCocktail` (step 1), as section 6 says. Only the wording of the table is unclear.
+2. Step 14 says "signals" (plural), but the service has only `matches`. Steps 6, 7 and 8 need the `can-make` and `missing-one` lists and one match by cocktail ID. If the design does not say where these are derived, each screen could filter `matches()` its own way (for example a different sort order). The implementer made the same remark.
+
+**SPEC acceptance criteria:** proven by tests: the logic of 3.1 (`can-make`, optional ingredients ignored), 3.2 (`missing-one` with the missing id, `missing-many`), 1.2 (staples never missing) and the data behind 4.2. For the author to check manually: everything shown on screens, that is the sections and cards of Discover (3.1, 3.2, step 6) and the highlighting and "optional" label in the recipe (4.2, step 7).
