@@ -390,7 +390,8 @@ Commands (Bash):
 | Purpose | Command |
 |---|---|
 | Start the app | from the repository root, in the background: `npx ng serve --port 4300 --no-open`, output to a log file in the temp folder. Wait until `curl http://localhost:4300/` returns 200. If port 4300 is already in use, stop that server first. |
-| Open a page at phone size | `playwright-cli -s=<name> open <url>`, then `playwright-cli -s=<name> resize 390 844` |
+| Open a page as an iPhone | `playwright-cli -s=ios open <url> --browser=webkit --device="iPhone 15"`. WebKit is the engine of Safari, and Ionic switches to its iOS look on an iPhone. |
+| Open a page as an Android phone | `playwright-cli -s=android open <url> --device="Pixel 7"`. Chromium is the engine of the Android WebView, and Ionic uses its Material look. |
 | Read the page | `snapshot` (the text tree is saved to a file, so search it with `grep`), or `find "<text>"`, which prints only the matches with their context. `find` is the cheapest way to check texts and states such as `[checked]`. |
 | Act | `click <ref>`, `fill <ref> "<text>"`, `press <key>`, `goto <url>`, `reload`. The refs come from the last snapshot. |
 | Look at it | `screenshot --filename=<name>.png`, then read the file with the Read tool |
@@ -398,11 +399,13 @@ Commands (Bash):
 
 Rules:
 - Run the `playwright-cli` commands from a temporary folder **outside the repository**. The tool writes `.playwright-cli/` and the screenshots into the current folder, and the repository must stay unchanged (`git status`).
-- Use the text commands first. Take at most one screenshot per screen (390 x 844) and look at it only to judge layout, readability, touch target size and whether a state is clearly visible. Do not print whole snapshot files. `playwright-cli --help` (7.7 kB) is only for an unclear command.
+- Use the text commands first. Take at most one screenshot per screen and profile, and look at it only to judge layout, readability, touch target size and whether a state is clearly visible. Do not print whole snapshot files. `playwright-cli --help` (7.7 kB) and the skill `.claude/skills/playwright-cli/SKILL.md` (15 kB) are only for an unclear command, and are read only then.
+- The two profiles differ visibly (iOS look against Material look, for example a different toggle and title), so a screen is checked in both. The **implementer** checks the iPhone profile only. The **verifier** checks both, and for the Android profile the text commands are usually enough, plus one screenshot for each new screen. The author's own phone is an iPhone, so the iPhone profile is the main one.
+- Do not use the real Android emulator or an Android Studio setup for the agents. It is gigabytes large, the CLI cannot drive it, and it would only add the native parts (haptics, the camera, the APK), which are checked manually on a real phone (step 11).
 - Check the browser console for errors.
 - Always close the browser and stop the server before reporting.
 
-What it can prove: texts, states, filtering, navigation, persistence after a reload (Preferences uses `localStorage` in the browser), and console errors. What it cannot prove: haptics, the native camera, the Android app, installing the iPhone PWA, and the feel of a real touch. Those stay manual (section 13 and risk R5). The browser is Chromium, not iPhone Safari.
+What it can prove: texts, states, filtering, navigation, persistence after a reload (Preferences uses `localStorage` in the browser), and console errors. What it cannot prove: haptics, the native camera, the Android app (the APK), installing the iPhone PWA, the safe areas around a notch, the iOS keyboard, and the feel of a real touch. Those stay manual (section 13 and risk R5). WebKit is the engine of Safari, but it is not Safari itself.
 
 ---
 

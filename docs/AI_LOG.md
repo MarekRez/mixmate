@@ -523,3 +523,30 @@ Each entry contains:
 **Correction of an earlier entry:** the dataset has 34 ingredients (32 non-staple and 2 staples). An earlier log entry says 33.
 
 **Not verified:** the new agent texts have not been run. They are loaded at the start of a session, so the next `/implement` after a restart is the first test. Step 5 was checked in the browser by the assistant once, as a trial, after it had passed the pipeline.
+
+---
+
+## 2026-11-17 - Playwright CLI skill and device profiles (iPhone WebKit, Android Chromium)
+
+**Tool:** Claude Code (Claude Sonnet 5.5), VS Code extension
+
+**Request:** The author asked whether the Playwright CLI skill can be installed, and whether an Android or iPhone Safari environment would be worth adding.
+
+**Findings (tried on the real app, step 5):**
+- `playwright-cli install --skills` installs the official skill into `.claude/skills/playwright-cli/` (92 kB, `SKILL.md` has 15 kB, plus 10 reference files). It was installed in the project. It does not help the pipeline agents automatically: subagents have no Skill tool, and preloading it into them would put 15 kB into every run. So `DESIGN.md` 13.2 stays the working instruction, and the skill is only for an unclear command. It is mostly useful in the author's own sessions.
+- The CLI can emulate devices: `--browser=webkit --device="iPhone 15"` and `--device="Pixel 7"`. WebKit was already downloaded (176 MB, in the Playwright cache). The text output is the same size in both profiles (4.4 kB), and the screenshots have 22 kB and 26 kB.
+- **The profiles differ visibly.** Ionic switches its look by device: on the iPhone it has the iOS look (centred title, large section headings, iOS toggles), on Android the Material look. The earlier desktop-Chromium check showed neither, so it did not represent the author's phone.
+- In WebKit a click on the Gin switch gives `[checked]`, the state is still there after a reload (`localStorage`), and the console has no errors.
+- A real Android emulator and a real Safari were not added. There is no Safari on Windows. An Android emulator is gigabytes large, the CLI cannot drive it, and it would only add native things (haptics, the camera, the APK), which are checked manually on the author's old Android phone at step 11.
+
+**Output:**
+- `.claude/skills/playwright-cli/` (the installed skill).
+- `DESIGN.md` 13.2: two profiles (iPhone on WebKit, Android on Chromium), the rule that the implementer checks the iPhone profile only and the verifier checks both, the reason for not using a real emulator, and a longer list of what a browser cannot prove (the safe areas around a notch, the iOS keyboard, the APK).
+- `.claude/agents/implementer.md` and `verifier.md`, and `agents/claude.md`: updated to these profiles.
+
+**Decisions (by the AI, to be confirmed by the author):**
+- The iPhone profile is the main one, because it is the author's own phone and Safari's engine is the more fragile one. The verifier also checks Android, usually with text commands only, and with one screenshot per new screen.
+- The skill is installed in the project and not globally, so that it can be removed with git and does not change other projects.
+- The empty folder `.playwright/` that the installer created in the repository is not tracked by git.
+
+**Process note:** one command (a compound that started the server, deleted a temporary folder with `rm -rf` and ran two browsers) was refused by the permission system. It was not repeated unchanged. It was split into smaller commands without `rm -rf`, and a new temporary folder was used.
