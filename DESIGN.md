@@ -12,6 +12,8 @@ MixMate is an offline-first mobile app built with Ionic, Angular 22 and Capacito
 
 The same code is delivered as a native Android app and as an installable web app (PWA) for iPhone (see section 11).
 
+**Goal and scope:** this document designs everything in [SPEC.md](SPEC.md), features 1.1 to 7.2. Nothing outside SPEC is in scope, and everything under "Out of scope" there is excluded. The work is split into numbered implementation steps (section 14), and each step is one run of the multi-agent pipeline (`/implement DESIGN.md <step>`).
+
 The main interaction:
 
 **Select ingredients → see matching cocktails → open recipe → prepare drink.**
@@ -356,6 +358,60 @@ The acceptance criteria in [SPEC.md](SPEC.md) are the test plan.
 - Taking a photo, and keeping it after the app is closed (7.1, 7.2).
 
 **User test:** the success criterion test with 5 users (SPEC, "Success criterion").
+
+### 13.1 Commands (authoritative)
+
+The implementer and the verifier agents use exactly these commands, from the repository root:
+
+| Purpose | Command | Notes |
+|---|---|---|
+| Unit tests | `npx ng test --watch=false` | Vitest in jsdom. Capacitor plugins run with their web implementations, so tests use the real plugin (for example Preferences on `localStorage`) and need no mocks. |
+| Build (also type-checks) | `npx ng build` | Output goes to `www/`, which is git-ignored. |
+| Lint | `npx ng lint` | |
+| Android sync (step 11 only) | `npx cap sync android` | |
+
+- All of the first three must pass before an agent reports. Failing tests must never be disabled, skipped or deleted.
+- Node.js 24.15 or newer is required. If `npx ng` complains about the Node version, stop and report it. Do not work around it.
+- Component tests for pages are allowed, but a green build, lint and unit tests do not prove that a screen looks and feels right. The author checks screens manually against the acceptance criteria in SPEC.md (see risk R5).
+
+---
+
+## 14. Implementation order
+
+Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run implements only its step, treats earlier steps as already present, and must leave unit tests, build and lint green and the app runnable. Tests are written before the code, as required in `agents/claude.md`.
+
+| # | Step | Features | Touches | Status |
+|---|---|---|---|---|
+| 1 | Models, `matchCocktail` function, `ingredients.json`, `cocktails.json`, cocktail images, `DATA_SOURCES.md`, and their tests | 1.1, 1.2 (and the logic of 3.1, 3.2, 4.2) | `core/models/`, `core/services/cocktail-matcher.ts`, `core/data/`, `assets/` | done |
+| 2 | `IngredientService` and `CocktailService`: load the bundled JSON, lookups by ID, non-staple ingredients grouped by category, search by name, filter by method | 2.1, 2.4, 4.3, 4.4 (logic only) | `core/services/` | open |
+| 3 | `UserStateService` on Capacitor Preferences: available ingredients, favourites, photo references (the photo map is only stored here). Add `@capacitor/preferences`. Corrupted or unknown stored values give empty defaults. | 2.2, 2.3, 6.1 (state only) | `core/services/`, `package.json` | open |
+| 4 | `CocktailMatcherService`: signals with the matches for all cocktails, recalculated when the available ingredients change. It only calls `matchCocktail`. | 3.1, 3.2, 4.2 (wiring only) | `core/services/` | open |
+| 5 | App shell and Ingredients page: tab bar with four tabs, lazy routes, placeholder pages for the other tabs, the Ingredients screen. Remove the Ionic starter `home` page. | 2.1, 2.2, 2.4 | `features/tabs/`, `features/ingredients/`, `app.routes.ts` | open |
+| 6 | Cocktail card component and Discover page, including the empty states | 3.1, 3.2, 3.3 | `shared/components/cocktail-card/`, `features/discover/` | open |
+| 7 | Cocktail detail page with the missing-ingredient highlighting and the favourite toggle | 4.1, 4.2, 6.1 | `features/cocktail-detail/` | open |
+| 8 | Cocktails page (search and method filter) and Favourites page | 4.3, 4.4, 6.2 | `features/cocktails/`, `features/favourites/` | open |
+| 9 | `PreparationTimerService` and the timer on the detail page, with Capacitor Haptics and the on-screen end | 5.1, 5.2 | `core/services/`, `features/cocktail-detail/` | open |
+| 10 | `CameraService` and the photo on the detail page. Add `@capacitor/camera` and `@capacitor/filesystem`. | 7.1, 7.2 | `core/services/`, `features/cocktail-detail/`, `package.json` | open |
+| 11 | Delivery: `ng add @angular/pwa` (service worker and manifest), `npx cap add android`, app icon | none (SPEC constraints, section 11 here) | `package.json`, `android/`, `ngsw-config.json`, `manifest` | open |
+
+Rules for all steps:
+- Follow the structure in section 7 and the service interface in section 8. A step must not change a data model or a service interface from this document. If a step cannot be done as written, the agent records a deviation, and the author changes the design afterwards.
+- Add a dependency only when the step names it above.
+- Steps 5 to 10 add screens, so they must follow the UI/UX rules in `agents/claude.md` (large touch targets, mobile layout) and use Ionic components.
+
+---
+
+## 15. Risks and accepted trade-offs
+
+| # | Risk | Decision |
+|---|---|---|
+| R1 | The recipes were written from the AI's memory and were not compared with the IBA website. | Accepted for now. Spot-check a few before the presentation (see `docs/DATA_SOURCES.md`). |
+| R2 | Image licences (CC BY, CC BY-SA) require attribution when the app is published. | Accepted, because the app is not published (SPEC, "Out of scope"). Must be fixed before any publication. |
+| R3 | Capacitor plugins behave differently on Android and on the web (storage, camera, haptics). Unit tests run only the web side. | Services hide the difference (sections 8 and 10). Native behaviour is tested manually (section 13). |
+| R4 | On the iPhone the PWA keeps data in browser storage, which is lost if the user clears the Safari data of the app. | Accepted for version 1. |
+| R5 | Unit tests, build and lint cannot show that a screen looks and feels right, and no automated end-to-end tests exist. | The author checks every UI step manually against the SPEC acceptance criteria. The verifier checks the code and the tests only. |
+| R6 | The Angular CLI refuses to run on Node versions older than 24.15 (and a broken nvm install breaks `npx`). | Documented in `agents/claude.md`. Agents report the problem and do not work around it. |
+| R7 | A pipeline run is as good as the design document. A wrong design produces correct code for the wrong thing. | The verifier separates implementation problems from design problems and stops on design problems. The author reads the report. |
 
 ---
 

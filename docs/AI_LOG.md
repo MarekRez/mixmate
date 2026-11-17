@@ -273,3 +273,33 @@ Each entry contains:
 - The images are CC BY, CC BY-SA, CC0 or public domain. The licences were recorded but not checked beyond that, because the app is not published (SPEC.md). Before publishing, the attribution must be shown in the app.
 
 **For the author to check:** the quality of the images in the app (some have a cluttered background, for example Screwdriver, Sea Breeze and White Russian). The photos with the weakest fit are listed under Decisions.
+
+---
+
+## 2026-11-17 - Multi-agent pipeline (implementer, verifier, /implement)
+
+**Tool:** Claude Code (Claude Sonnet 5.5), VS Code extension
+
+**Request:** The teacher gave four example files (an `implementer` agent, a `verifier` agent, an `/implement` skill, and a design document for a different project) and asked for multi-agent development. Build something similar for MixMate.
+
+**Output:**
+- `.claude/agents/implementer.md` (Sonnet) - implements one step of the design, test-first, and returns an Implementation Report.
+- `.claude/agents/verifier.md` (Opus, read-only, fresh context) - runs tests, build and lint itself, compares the diff with the design and the SPEC acceptance criteria, and returns a Verification Report.
+- `.claude/skills/implement/SKILL.md` - the orchestrator: validate the design, record the base commit, implement, verify, route the verdict, and hand off.
+- `DESIGN.md` - new sections the pipeline needs: goal and scope (section 1), authoritative commands (13.1), implementation order with 11 numbered steps (14), and risks (15).
+- `agents/claude.md` - describes the pipeline, and lists the Angular 22 conventions from the Angular CLI best-practices guide (the subagents cannot call the Angular MCP server).
+
+**What was changed compared with the teacher's example:**
+- The commands are the Angular ones (`npx ng test --watch=false`, `npx ng build`, `npx ng lint`) and are fixed in DESIGN.md.
+- The implementer works test-first, may add a dependency only if the step names it, and must not commit or edit SPEC, DESIGN or the AI log.
+- The verifier also checks the SPEC acceptance criteria of the step, and says which ones only the author can check by hand. Its report has one extra line for this.
+- A step must be `open` and the earlier steps must be done. Every run is exactly one step, never the whole document.
+- The orchestrator runs `git add -A` before the diff, because a plain `git diff` does not show new files.
+- There is no pull request in this project, so after a PASS the orchestrator commits (the author allowed commits), marks the step `done` in DESIGN.md and writes the AI log entry. It never pushes.
+- The skill has `disable-model-invocation: true`, so it only runs when the author types `/implement`, because it commits.
+
+**Decisions (to be confirmed by the author):**
+- The 11 steps follow the vertical slice from `agents/claude.md`: services first (2-4), then the screens (5-8), then timer, camera and delivery (9-11). Step 1 (models, matching, dataset, images) is marked done.
+- Risk R5 is written down: unit tests, build and lint cannot show that a screen looks right, so the author still checks the UI manually.
+
+**Not verified:** the pipeline has not been run yet. Project agents and skills are loaded when a session starts, so the session has to be restarted before `/implement DESIGN.md 2` can be tried.
