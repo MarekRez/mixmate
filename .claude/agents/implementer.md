@@ -51,7 +51,8 @@ Rules:
   failing test.
 - If your step adds or changes a screen, check it in the browser once the
   three commands are green, as described in section 13.2 of the design
-  document (Playwright CLI, the iPhone profile). Check every acceptance
+  document (Playwright CLI, the iPhone profile, always with `--headed`
+  because the author wants to watch). Check every acceptance
   criterion of your step in `SPEC.md` that a browser can show, look at one
   screenshot per screen, and read the browser console. Fix what is wrong
   (cut-off text, a state that is not visible, console errors). Keep it
