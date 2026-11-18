@@ -550,3 +550,20 @@ Each entry contains:
 - The empty folder `.playwright/` that the installer created in the repository is not tracked by git.
 
 **Process note:** one command (a compound that started the server, deleted a temporary folder with `rm -rf` and ran two browsers) was refused by the permission system. It was not repeated unchanged. It was split into smaller commands without `rm -rf`, and a new temporary folder was used.
+
+---
+
+## 2026-11-18 - Browsers are always headed
+
+**Tool:** Claude Code (Claude Sonnet 5.5), VS Code extension
+
+**Request:** The author wants every browser that the agents use to be in headed mode (visible), so that they can watch. The author also restarted the session so that the new agent texts are loaded.
+
+**Output:**
+- `DESIGN.md` 13.2: both `open` commands now have `--headed`, and a new rule explains it (a headed browser never times out, so it must always be closed, `close-all` and `kill-all` exist for leftovers, and the two profiles run one after the other).
+- `.claude/agents/implementer.md`, `.claude/agents/verifier.md`, `agents/claude.md`: the same rule.
+- Memory of the assistant: a note that the author always wants a headed browser, so that it also applies outside the pipeline.
+
+**Check:** a headed WebKit iPhone 15 session was opened on this machine, `playwright-cli list` showed `headed: true`, and after `close` no session was left.
+
+**Decision (by the AI):** the profiles run one after another, so that two windows do not cover each other.

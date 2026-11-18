@@ -390,8 +390,8 @@ Commands (Bash):
 | Purpose | Command |
 |---|---|
 | Start the app | from the repository root, in the background: `npx ng serve --port 4300 --no-open`, output to a log file in the temp folder. Wait until `curl http://localhost:4300/` returns 200. If port 4300 is already in use, stop that server first. |
-| Open a page as an iPhone | `playwright-cli -s=ios open <url> --browser=webkit --device="iPhone 15"`. WebKit is the engine of Safari, and Ionic switches to its iOS look on an iPhone. |
-| Open a page as an Android phone | `playwright-cli -s=android open <url> --device="Pixel 7"`. Chromium is the engine of the Android WebView, and Ionic uses its Material look. |
+| Open a page as an iPhone | `playwright-cli -s=ios open <url> --headed --browser=webkit --device="iPhone 15"`. WebKit is the engine of Safari, and Ionic switches to its iOS look on an iPhone. |
+| Open a page as an Android phone | `playwright-cli -s=android open <url> --headed --device="Pixel 7"`. Chromium is the engine of the Android WebView, and Ionic uses its Material look. |
 | Read the page | `snapshot` (the text tree is saved to a file, so search it with `grep`), or `find "<text>"`, which prints only the matches with their context. `find` is the cheapest way to check texts and states such as `[checked]`. |
 | Act | `click <ref>`, `fill <ref> "<text>"`, `press <key>`, `goto <url>`, `reload`. The refs come from the last snapshot. |
 | Look at it | `screenshot --filename=<name>.png`, then read the file with the Read tool |
@@ -402,6 +402,7 @@ Rules:
 - Use the text commands first. Take at most one screenshot per screen and profile, and look at it only to judge layout, readability, touch target size and whether a state is clearly visible. Do not print whole snapshot files. `playwright-cli --help` (7.7 kB) and the skill `.claude/skills/playwright-cli/SKILL.md` (15 kB) are only for an unclear command, and are read only then.
 - The two profiles differ visibly (iOS look against Material look, for example a different toggle and title), so a screen is checked in both. The **implementer** checks the iPhone profile only. The **verifier** checks both, and for the Android profile the text commands are usually enough, plus one screenshot for each new screen. The author's own phone is an iPhone, so the iPhone profile is the main one.
 - Do not use the real Android emulator or an Android Studio setup for the agents. It is gigabytes large, the CLI cannot drive it, and it would only add the native parts (haptics, the camera, the APK), which are checked manually on a real phone (step 11).
+- **Always open the browser with `--headed`**, so that the author can watch what the agent does. This is a rule of the author. A headed browser is never shut down automatically (headless ones stop after an hour without a command), so it must be closed with `close` at the end. If a session is left over, `playwright-cli close-all` closes it, and `playwright-cli kill-all` kills a stuck one. Run the two profiles one after the other, not at the same time, so that two windows do not cover each other.
 - Check the browser console for errors.
 - Always close the browser and stop the server before reporting.
 
