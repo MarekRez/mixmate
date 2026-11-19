@@ -422,7 +422,7 @@ Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run i
 | 4 | `CocktailMatcherService`: signals with the matches for all cocktails, recalculated when the available ingredients change. It only calls `matchCocktail`. | 3.1, 3.2, 4.2 (wiring only) | `core/services/` | done |
 | 5 | App shell and Ingredients page: tab bar with four tabs, lazy routes, placeholder pages for the other tabs, the Ingredients screen. Remove the Ionic starter `home` page. | 2.1, 2.2, 2.4 | `features/tabs/`, `features/ingredients/`, `app.routes.ts` | done |
 | 6 | First extend `UserStateService` with the `loaded()` signal and `CocktailMatcherService` with `canMake()`, `missingOne()` and `getMatch(cocktailId)`, exactly as in section 8 (test first). Change the Ingredients page to show its list only when `loaded()` is `true`. Then the cocktail card component and the Discover page, including the empty states. Screens use these signals and never filter or sort `matches()` themselves. | 3.1, 3.2, 3.3 | `core/services/`, `features/ingredients/`, `shared/components/cocktail-card/`, `features/discover/` | done |
-| 7 | Cocktail detail page with the missing-ingredient highlighting and the favourite toggle | 4.1, 4.2, 6.1 | `features/cocktail-detail/` | open |
+| 7 | Cocktail detail page with the missing-ingredient highlighting and the favourite toggle. Add the `/cocktail/:id` route and the link from the cocktail card (the card has no link until now). Also fix the "Select ingredients" button on Discover so that it follows the touch target rule below (it is 36 px high now). | 4.1, 4.2, 6.1 | `features/cocktail-detail/`, `shared/components/cocktail-card/`, `features/discover/`, `app.routes.ts` | open |
 | 8 | Cocktails page (search and method filter) and Favourites page | 4.3, 4.4, 6.2 | `features/cocktails/`, `features/favourites/` | open |
 | 9 | `PreparationTimerService` and the timer on the detail page, with Capacitor Haptics and the on-screen end | 5.1, 5.2 | `core/services/`, `features/cocktail-detail/` | open |
 | 10 | `CameraService` and the photo on the detail page. Add `@capacitor/camera` and `@capacitor/filesystem`. | 7.1, 7.2 | `core/services/`, `features/cocktail-detail/`, `package.json` | open |
@@ -434,6 +434,7 @@ Rules for all steps:
 - The value of Ionic's `ion-searchbar` can be `null` or `undefined` (for example when it is cleared). A page converts it to an empty string (`value ?? ''`) before it calls a `search` method, and the services keep a plain `string` parameter.
 - If a step needs a decision about the direction of the implementation that this document does not make, the agent records it as an open question in its report instead of choosing silently. The orchestrator then asks the author.
 - Steps 5 to 10 add screens, so they must follow the UI/UX rules in `agents/claude.md` (large touch targets, mobile layout) and use Ionic components.
+- **Touch targets:** every button and other tappable control is at least 48 px high, and this is checked in the screen check by measuring the element in the browser (for example with `eval`). Do not rely on a CSS property by name: `ion-button` ignores `--min-height` (the Discover button had 36 px although the code said 48 px). Use what works, for example the `--padding-top` and `--padding-bottom` properties or the `size` attribute, and check the result.
 
 ---
 

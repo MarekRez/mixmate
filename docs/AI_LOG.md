@@ -601,3 +601,21 @@ Each entry contains:
 **SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 3.1, 3.2, 3.3, and "Discover reflects the change" (2.2), and 2.3 (a reload and a corrupted stored value). For the author to check manually: the feel of a real touch on the cards and the button, and both empty states on the iPhone PWA and in the Android app.
 
 **Pipeline notes:** the run took about 12 minutes for the implementer, much longer than earlier steps, because it did a headed screen check on top of the test-first work. The `AskUserQuestion` dialog did not appear the first time (no answer returned), and the skill's fallback (stop and ask in text) worked.
+
+---
+
+## 2026-11-19 - Author decisions after step 6 (viewport and touch targets)
+
+**Tool:** Claude Code (Claude Sonnet 5.5). The questions were asked by the orchestrator with `AskUserQuestion` (step 4.4 of the skill).
+
+**Question 1 (verifier finding 3):** a headed WebKit window with `--device="iPhone 15"` laid the page out 1536 px wide, not 393 px, and needed `resize 393 659`. Options: add a `resize` and a width check to `DESIGN.md` 13.2, use headless, or do nothing.
+**Answer of the author (free text):** "to som spravil omylom ja" (the author did it by mistake). The window was probably resized or maximized by the author while the verifier's headed browser was open.
+**Result:** no design change. The finding is treated as caused by a manual action in the window, not by the tool. An earlier headless trial and the implementer's run had the correct width. If it happens again without any manual action, it should be looked at again.
+
+**Question 2 (verifier finding 1):** `ion-button { --min-height: 48px; }` has no effect, the "Select ingredients" button is 36 px high. Options: a rule plus a fix in step 7, a separate small step now, or keep 36 px.
+**Answer of the author:** a rule plus a fix in step 7.
+**Output:** `DESIGN.md` section 14:
+- a new rule for steps 5 to 10: tappable controls are at least 48 px high, measured in the browser during the screen check, and a CSS property is not trusted by name (`ion-button` ignores `--min-height`);
+- step 7 also adds the `/cocktail/:id` route and the link from the cocktail card, and fixes the Discover button.
+
+**Not taken up (code details):** the Discover test "does not show cocktails that miss two or more ingredients" passes against an empty page. The "exactly" part of 3.1 and 3.2 is proven in the matcher spec.
