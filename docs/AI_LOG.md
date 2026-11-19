@@ -619,3 +619,37 @@ Each entry contains:
 - step 7 also adds the `/cocktail/:id` route and the link from the cocktail card, and fixes the Discover button.
 
 **Not taken up (code details):** the Discover test "does not show cocktails that miss two or more ingredients" passes against an empty page. The "exactly" part of 3.1 and 3.2 is proven in the matcher spec.
+
+---
+
+## 2026-11-19 - Pipeline run: `/implement DESIGN.md 7` (cocktail detail page)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author asked for step 7: the cocktail detail page with the missing-ingredient highlighting and the favourite toggle, the `/cocktail/:id` route, the link from the cocktail card, and the fix of the Discover button height (SPEC features 4.1, 4.2, 6.1).
+
+**Round log:**
+1. Orchestrator: step 0 passed (steps 1-6 `done`, step 7 `open`, clean tree, port 4300 free, no browser). BASE = `0c48de1`.
+2. Implementer, round 1: status complete, no open questions, no deviations. 127 tests, build and lint green. Red run: 19 tests failed against a stub page before the code was written. It checked the iPhone profile in a headed browser and measured the touch targets.
+3. Orchestrator: `git add -A`. The verifier was given the design, the scope, the Implementation Report and the exact command for the staged diff (`git diff --cached 0c48de1`) instead of the pasted diff text. The output is the same.
+4. Verifier, round 1: **PASS**. It ran tests, build and lint itself (127 tests), judged the Red run credible (18 new page tests + 1 card test = 19, and 127 - 19 = 108), and did its own screen check in both profiles (headed, one after the other).
+5. No question to the author was needed (no open questions, no design findings that later steps depend on).
+
+**Output:**
+- `features/cocktail-detail/` (new page with tests): image, name, method, ingredients with amounts, missing ones highlighted (tinted row, left border and a "MISSING" tag, so not by colour alone), optional ones labelled, numbered steps, favourite toggle with `aria-pressed`, not-found message for an unknown id. The favourite toggle and the ingredient list wait for `loaded()`.
+- `app.routes.ts`: lazy route `cocktail/:id`, next to the tabs route, so the detail opens over the tabs.
+- `shared/components/cocktail-card/`: the card is wrapped in `<a [routerLink]>`.
+- `features/discover/`: `size="large"` on the button, the ineffective `--min-height` rule removed (36 px before, 62 px on iPhone and 56 px on Android now).
+- 19 new tests (127 in total). Commit `feat: add cocktail detail page and card link (step 7)`.
+
+**Deviations from the plan:** none. Details the design left open: the page reads the id with `input()` (the router already uses `withComponentInputBinding`), the toggle is a large button in the content, and the back button needed `--min-height: 48px` (it was 32 px, and this works for `ion-back-button`).
+
+**Verifier findings (not fixed in this run):**
+1. Minor (accessibility): the favourite button has `aria-pressed` and also changes its label ("Add to favourites" / "Favourite"). A screen reader says "Favourite, toggle button, pressed". Understandable but redundant. The usual pattern is a label that does not change.
+2. Note: the card is a plain `<a routerLink>` and not `ion-card [routerLink]`. This gives a real link with an accessible name, but no Ionic page-transition direction hint.
+
+**Measured touch targets (browser):** favourite button 62 px (iPhone) and 58 px (Android), back button 48 px, "Back to Discover" 62 px, Discover button 62 px and 56 px. Console: no errors in both profiles.
+
+**SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 4.1 (content, readable text), 4.2 (missing, optional, staples), 6.1 (toggle and persistence after a reload). For the author to check manually: the feel of a real tap on the cards, the toggle and the back button; that favourites stay after a real restart of the Android app and the iPhone PWA (step 11); and that the text is readable on the real phones.
+
+**Pipeline notes:** the implementer took about 6 minutes and the verifier about 5 minutes. The run had no questions and one round.
