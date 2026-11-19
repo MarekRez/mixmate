@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/discover" text="Back"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ cocktail()?.name ?? 'Cocktail' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (cocktail(); as cocktail) {
+    <div class="image">
+      <img [ngSrc]="cocktail.image" [alt]="cocktail.name" fill priority />
+    </div>
+
+    <div class="intro ion-padding">
+      <h1 class="name" data-testid="name">{{ cocktail.name }}</h1>
+      <p class="method" data-testid="method">{{ cocktail.method }}</p>
+      @if (loaded()) {
+        <ion-button
+          class="favourite"
+          data-testid="favourite"
+          expand="block"
+          size="large"
+          [fill]="isFavourite() ? 'solid' : 'outline'"
+          [attr.aria-pressed]="isFavourite()"
+          (click)="toggleFavourite()"
+        >
+          <ion-icon slot="start" [name]="isFavourite() ? 'heart' : 'heart-outline'" aria-hidden="true"></ion-icon>
+          {{ isFavourite() ? 'Favourite' : 'Add to favourites' }}
+        </ion-button>
+      }
+    </div>
+
+    @if (loaded()) {
+      <section data-testid="ingredients">
+        <h2 class="section-title">Ingredients</h2>
+        <ion-list>
+          @for (row of rows(); track row.id) {
+            <ion-item
+              class="ingredient"
+              [class.missing]="row.missing"
+              [attr.data-testid]="'ingredient-' + row.id"
+              [attr.data-missing]="row.missing"
+            >
+              <span class="ingredient-name">
+                {{ row.name }}
+                @if (row.optional) {
+                  <span class="tag" [attr.data-testid]="'optional-' + row.id">(optional)</span>
+                }
+                @if (row.missing) {
+                  <span class="tag missing-tag" [attr.data-testid]="'missing-' + row.id">Missing</span>
+                }
+              </span>
+              <span slot="end" class="amount" [attr.data-testid]="'amount-' + row.id">{{ row.amount }}</span>
+            </ion-item>
+          }
+        </ion-list>
+      </section>
+    }
+
+    <section>
+      <h2 class="section-title">Steps</h2>
+      <ol class="steps" data-testid="steps">
+        @for (step of cocktail.instructions; track $index) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+    </section>
+  } @else if (loaded()) {
+    <div class="not-found ion-padding" data-testid="not-found">
+      <p>This cocktail was not found.</p>
+      <ion-button routerLink="/tabs/discover" size="large">Back to Discover</ion-button>
+    </div>
+  }
+</ion-content>

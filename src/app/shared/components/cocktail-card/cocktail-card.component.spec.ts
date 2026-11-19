@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Cocktail } from '../../../core/models/cocktail';
 import { CocktailService } from '../../../core/services/cocktail.service';
 import { CocktailCardComponent } from './cocktail-card.component';
@@ -10,6 +11,7 @@ describe('CocktailCardComponent', () => {
   const root = (): HTMLElement => fixture.nativeElement;
 
   beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const found = TestBed.inject(CocktailService).getById('negroni');
     if (!found) {
       throw new Error('Negroni is missing in the dataset');
@@ -34,6 +36,13 @@ describe('CocktailCardComponent', () => {
 
   it('shows no missing ingredient by default', () => {
     expect(root().querySelector('[data-testid="missing"]')).toBeNull();
+  });
+
+  it('links to the detail of the cocktail', () => {
+    const link = root().querySelector('a');
+
+    expect(link?.getAttribute('href')).toBe('/cocktail/negroni');
+    expect(link?.querySelector('[data-testid="name"]')).not.toBeNull();
   });
 
   it('names the missing ingredient when one is given', () => {

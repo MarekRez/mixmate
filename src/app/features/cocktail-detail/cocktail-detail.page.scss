@@ -1,0 +1,80 @@
+.image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.name {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.method {
+  margin: 4px 0 16px;
+  text-transform: capitalize;
+}
+
+.section-title {
+  margin: 16px 16px 4px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+ion-item.ingredient {
+  --min-height: 56px;
+  font-size: 1.0625rem;
+
+  // The text keeps the normal colour, so it stays readable in light and dark mode.
+  &.missing {
+    --background: rgba(var(--ion-color-danger-rgb), 0.14);
+    --border-color: var(--ion-color-danger);
+    border-left: 4px solid var(--ion-color-danger);
+    font-weight: 600;
+  }
+}
+
+.tag {
+  margin-left: 4px;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+// A word as well as a colour, so the state does not depend on colour alone.
+.missing-tag {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ion-color-danger-shade);
+  color: var(--ion-color-danger-contrast);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.amount {
+  white-space: nowrap;
+}
+
+.steps {
+  margin: 0;
+  padding: 0 16px 24px 40px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+
+  li {
+    margin-top: 12px;
+  }
+}
+
+.not-found {
+  text-align: center;
+  color: var(--ion-color-medium-shade);
+}
+
+// The default back button is 32 px high, below the 48 px touch target rule (DESIGN.md, section 14).
+ion-back-button {
+  --min-height: 48px;
+  min-width: 48px;
+}

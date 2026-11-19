@@ -9,7 +9,7 @@
     @if (!hasIngredients()) {
       <div class="empty ion-padding" data-testid="no-ingredients">
         <p>Select the ingredients you have at home to see which cocktails you can make.</p>
-        <ion-button routerLink="/tabs/ingredients">Select ingredients</ion-button>
+        <ion-button routerLink="/tabs/ingredients" size="large">Select ingredients</ion-button>
       </div>
     } @else {
       @if (canMake().length > 0) {
