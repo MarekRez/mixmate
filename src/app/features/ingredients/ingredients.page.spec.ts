@@ -4,6 +4,25 @@ import { IngredientService } from '../../core/services/ingredient.service';
 import { UserStateService } from '../../core/services/user-state.service';
 import { IngredientsPage } from './ingredients.page';
 
+describe('IngredientsPage before the stored state is loaded', () => {
+  it('shows no list and no empty message until loaded() is true, then shows the list', async () => {
+    await Preferences.clear();
+    const userState = TestBed.inject(UserStateService);
+    const fixture = TestBed.createComponent(IngredientsPage);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(userState.loaded()).toBe(false);
+    expect(root.querySelectorAll('ion-toggle').length).toBe(0);
+    expect(root.querySelector('[data-testid="no-results"]')).toBeNull();
+
+    await userState.ready;
+    fixture.detectChanges();
+
+    expect(root.querySelectorAll('ion-toggle').length).toBeGreaterThan(0);
+  });
+});
+
 describe('IngredientsPage', () => {
   let fixture: ComponentFixture<IngredientsPage>;
   let userState: UserStateService;

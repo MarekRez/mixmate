@@ -1,0 +1,26 @@
+.image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.name {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--ion-text-color, #000);
+}
+
+.method {
+  margin: 4px 0 0;
+  text-transform: capitalize;
+}
+
+.missing {
+  margin: 8px 0 0;
+  font-weight: 600;
+  color: var(--ion-color-danger-shade);
+}

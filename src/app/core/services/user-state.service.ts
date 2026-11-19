@@ -57,6 +57,10 @@ export class UserStateService {
   readonly favouriteCocktailIds = this.favouriteIds.asReadonly();
   readonly cocktailPhotos = this.photos.asReadonly();
 
+  private readonly loadedFlag = signal(false);
+  /** False until the stored values are loaded. Screens show their content (and empty states) only when this is true. */
+  readonly loaded = this.loadedFlag.asReadonly();
+
   /** Resolves when the stored values are loaded. Preferences is asynchronous, so the signals are empty until then. */
   readonly ready: Promise<void> = this.load();
 
@@ -97,6 +101,7 @@ export class UserStateService {
     this.availableIds.set(toIdList(ingredients, isIngredient));
     this.favouriteIds.set(toIdList(favourites, isCocktail));
     this.photos.set(toPhotoMap(photos, isCocktail));
+    this.loadedFlag.set(true);
   }
 
   private async save(key: string, value: unknown): Promise<void> {

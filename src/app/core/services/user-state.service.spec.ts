@@ -25,6 +25,28 @@ describe('UserStateService', () => {
     await Preferences.clear();
   });
 
+  describe('loaded', () => {
+    it('is false until the stored values are loaded and true afterwards', async () => {
+      const service = TestBed.inject(UserStateService);
+
+      expect(service.loaded()).toBe(false);
+
+      await service.ready;
+
+      expect(service.loaded()).toBe(true);
+    });
+
+    it('becomes true also when the stored data is corrupted', async () => {
+      await Preferences.set({ key: INGREDIENTS_KEY, value: '{not json' });
+      const service = TestBed.inject(UserStateService);
+
+      await service.ready;
+
+      expect(service.loaded()).toBe(true);
+      expect(service.availableIngredientIds()).toEqual([]);
+    });
+  });
+
   describe('defaults', () => {
     it('starts empty when nothing is stored', async () => {
       const service = await createService();

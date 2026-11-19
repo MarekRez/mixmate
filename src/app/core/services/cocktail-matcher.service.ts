@@ -1,5 +1,5 @@
 import { Service, computed, inject } from '@angular/core';
-import { CocktailMatch } from '../models/cocktail-match';
+import { CocktailMatch, MatchStatus } from '../models/cocktail-match';
 import { matchCocktail } from './cocktail-matcher';
 import { CocktailService } from './cocktail.service';
 import { IngredientService } from './ingredient.service';
@@ -32,4 +32,21 @@ export class CocktailMatcherService {
 
     return this.cocktailService.cocktails().map((cocktail) => matchCocktail(cocktail, available, staples));
   });
+
+  /** The matches that can be made now, sorted by cocktail name A to Z. */
+  readonly canMake = computed(() => this.withStatus('can-make'));
+
+  /** The matches that miss exactly one ingredient, sorted by cocktail name A to Z. */
+  readonly missingOne = computed(() => this.withStatus('missing-one'));
+
+  /** The match of one cocktail, or undefined for an unknown id. */
+  getMatch(cocktailId: string): CocktailMatch | undefined {
+    return this.matches().find((match) => match.cocktail.id === cocktailId);
+  }
+
+  private withStatus(status: MatchStatus): CocktailMatch[] {
+    return this.matches()
+      .filter((match) => match.status === status)
+      .sort((a, b) => a.cocktail.name.localeCompare(b.cocktail.name));
+  }
 }

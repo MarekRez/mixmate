@@ -1,0 +1,12 @@
+<ion-card>
+  <div class="image">
+    <img [ngSrc]="cocktail().image" [alt]="cocktail().name" fill />
+  </div>
+  <ion-card-content>
+    <h3 class="name" data-testid="name">{{ cocktail().name }}</h3>
+    <p class="method" data-testid="method">{{ cocktail().method }}</p>
+    @if (missingIngredient(); as missing) {
+      <p class="missing" data-testid="missing">Missing: {{ missing }}</p>
+    }
+  </ion-card-content>
+</ion-card>

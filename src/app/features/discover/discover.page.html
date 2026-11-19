@@ -4,6 +4,42 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <p>Coming soon.</p>
+<ion-content>
+  @if (loaded()) {
+    @if (!hasIngredients()) {
+      <div class="empty ion-padding" data-testid="no-ingredients">
+        <p>Select the ingredients you have at home to see which cocktails you can make.</p>
+        <ion-button routerLink="/tabs/ingredients">Select ingredients</ion-button>
+      </div>
+    } @else {
+      @if (canMake().length > 0) {
+        <section data-testid="can-make">
+          <h2 class="section-title">Can make now</h2>
+          @for (match of canMake(); track match.cocktail.id) {
+            <app-cocktail-card [cocktail]="match.cocktail" />
+          }
+        </section>
+        <ng-container *ngTemplateOutlet="missingOneSection" />
+      } @else {
+        <p class="empty ion-padding" data-testid="no-can-make">
+          You cannot make any cocktail with your ingredients yet.
+          @if (missingOne().length === 0) {
+            Select more ingredients to find one.
+          }
+        </p>
+        <ng-container *ngTemplateOutlet="missingOneSection" />
+      }
+    }
+  }
 </ion-content>
+
+<ng-template #missingOneSection>
+  @if (missingOne().length > 0) {
+    <section data-testid="missing-one">
+      <h2 class="section-title">Missing one ingredient</h2>
+      @for (match of missingOne(); track match.cocktail.id) {
+        <app-cocktail-card [cocktail]="match.cocktail" [missingIngredient]="missingName(match)" />
+      }
+    </section>
+  }
+</ng-template>

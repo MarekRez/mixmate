@@ -46,6 +46,7 @@ export class IngredientsPage {
   private readonly ingredientService = inject(IngredientService);
   private readonly userState = inject(UserStateService);
 
+  protected readonly loaded = this.userState.loaded;
   protected readonly query = signal('');
   protected readonly groups = computed(() => this.ingredientService.listByCategory(this.query()));
   protected readonly availableIds = computed(() => new Set(this.userState.availableIngredientIds()));
