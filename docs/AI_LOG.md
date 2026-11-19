@@ -567,3 +567,37 @@ Each entry contains:
 **Check:** a headed WebKit iPhone 15 session was opened on this machine, `playwright-cli list` showed `headed: true`, and after `close` no session was left.
 
 **Decision (by the AI):** the profiles run one after another, so that two windows do not cover each other.
+
+---
+
+## 2026-11-19 - Pipeline run: `/implement DESIGN.md 6` (Discover page and cocktail card)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only). This was the first run with the stricter test-first rule, the headed browser and the two device profiles.
+
+**Request:** The author asked for step 6: `loaded()` in `UserStateService`, `canMake()`, `missingOne()` and `getMatch()` in `CocktailMatcherService`, the cocktail card and the Discover page (SPEC features 3.1, 3.2, 3.3).
+
+**Round log:**
+1. Orchestrator: step 0 passed (steps 1-5 `done`, step 6 `open`, clean tree, no leftover browser or server). BASE = `eeadef9`.
+2. Implementer, round 1: status complete. 15 files, 108 tests, build and lint green. It gave a Red run (compile errors for the missing members, then 13 failing tests), and checked the iPhone profile in a headed browser.
+3. Orchestrator: the report had two open questions, so the author was asked (`AskUserQuestion`). The first attempt got no answer, so the run stopped and asked in text. Question 1 (should the card link to the detail now?) was answered by the author: **A, only in step 7**. Question 2 (section order on Discover) was not asked, because SPEC 3.3 and DESIGN 4.1 already decide it.
+4. Orchestrator: `git add -A`, diff passed to a new verifier.
+5. Verifier, round 1: **PASS**. It ran tests, build and lint itself (108 tests), judged the Red run credible, and did its own screen check in both profiles (headed, one after the other). Both lists on Discover matched what its own script calculated from the dataset.
+
+**Output:**
+- `core/services/user-state.service.ts` (`loaded`), `core/services/cocktail-matcher.service.ts` (`canMake`, `missingOne`, `getMatch`).
+- `shared/components/cocktail-card/` (new), `features/discover/` (the real page), and `features/ingredients/` (list shown only when `loaded()` is true). Commit `feat: add discover page and cocktail card`.
+- 20 new tests (108 in total).
+
+**Deviations from the plan (all approved or allowed by SPEC):**
+- The card has no link to `/cocktail/:id` until step 7 adds the route (the author chose this).
+- An empty section on Discover is left out, and the "cannot make" message is shown before "Missing one ingredient".
+- `color: var(--ion-text-color, #000)` for the card name, because Ionic's step colour variables are not defined in this project's theme.
+
+**Verifier findings (not fixed in this run):**
+1. Minor: `ion-button { --min-height: 48px; }` in `discover.page.scss` has no effect, the button is 36 px high on the Pixel 7 profile. This meets WCAG AA (24 px) but not the 48 px that the code claims.
+2. Minor: the Discover test "does not show cocktails that miss two or more ingredients" passes against an empty page. The "exactly" part of 3.1 and 3.2 is proven in the matcher spec.
+3. Design 13.2: on this machine a headed WebKit window with `--device="iPhone 15"` laid the page out 1536 px wide and ignored the device viewport. It needed `resize 393 659`. The implementer's iPhone screenshots may have the same problem. (A headless run in an earlier trial had the correct 393 px.)
+
+**SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 3.1, 3.2, 3.3, and "Discover reflects the change" (2.2), and 2.3 (a reload and a corrupted stored value). For the author to check manually: the feel of a real touch on the cards and the button, and both empty states on the iPhone PWA and in the Android app.
+
+**Pipeline notes:** the run took about 12 minutes for the implementer, much longer than earlier steps, because it did a headed screen check on top of the test-first work. The `AskUserQuestion` dialog did not appear the first time (no answer returned), and the skill's fallback (stop and ask in text) worked.
