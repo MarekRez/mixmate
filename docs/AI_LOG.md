@@ -740,3 +740,14 @@ Each entry contains:
 **SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 5.1 and the on-screen part of 5.2. The recipe-duration path is proven by unit tests only, because no dataset cocktail sets `preparationTimeSeconds`. For the author to check manually: real vibration at zero on the Android phone (APK, step 11), the on-screen end in the real iPhone PWA, and the feel of the timer buttons and the search field.
 
 **Pipeline notes:** the run had one round with no questions during the run. The implementer took about 9 minutes and the verifier about 9 minutes.
+
+---
+
+## 2026-11-23 - Author decision after step 9 (`cocktailId()` in the timer service)
+
+**Tool:** Claude Code (Claude Sonnet 5.5). The question was asked by the orchestrator (step 4.4 of the skill). The dialog did not appear, so it was asked in text.
+
+**Question (verifier finding 2):** `PreparationTimerService` has a read-only `cocktailId()` that `DESIGN.md` section 8 does not list. Options: add it to the design, remove it from the code, or leave it undocumented.
+**Answer of the author:** add it to the design (option A).
+
+**Output:** `DESIGN.md` section 8: the `PreparationTimerService` row now lists `cocktailId()`.
