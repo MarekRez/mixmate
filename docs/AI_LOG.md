@@ -703,3 +703,40 @@ Each entry contains:
 **Answer of the author:** add one sentence.
 
 **Output:** `DESIGN.md`: section 4 "Cocktail card" now names the availability line and the link to the detail; the step 9 row also fixes the Ingredients searchbar (and lists `features/ingredients/` under "Touches").
+
+---
+
+## 2026-11-23 - Pipeline run: `/implement DESIGN.md 9` (preparation timer)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author asked for step 9: `PreparationTimerService` and the timer on the detail page with Capacitor Haptics and the on-screen end (SPEC features 5.1, 5.2), plus the 48 px search field on the Ingredients page (decided after step 8).
+
+**Round log:**
+1. Orchestrator: step 0 passed (steps 1-8 `done`, step 9 `open`, clean tree, port 4300 free, no browser). BASE = `b4a7e26`.
+2. Implementer, round 1: status complete, no open questions. 183 tests, build and lint green. Red run: 25 tests failed against logic-free stubs before the code was written. It checked the iPhone profile in a headed browser.
+3. Orchestrator: `git add -A`. The verifier got the design, the scope, the report and the exact diff command, and a list of seven points to check in particular (duration rule, end state without colour alone, stray timers and vibration, Haptics failure, the extra service member, both searchbars, test quality).
+4. Verifier, round 1: **PASS**. It ran tests, build and lint itself (183 tests), judged the Red run credible, and did its own screen check in both profiles. On the Pixel 7 profile it put a spy on `navigator.vibrate` and saw exactly one call, with `[300]`, at zero.
+
+**Output:**
+- `core/services/preparation-timer.ts` (pure `timerDuration`: recipe value if a finite number above 0, otherwise shake 15 s, stir 30 s, else no timer) and `preparation-timer.service.ts` (end time with a 250 ms tick, `start`, `cancel`, `Haptics.vibrate()` once at zero, errors ignored), each with tests.
+- `features/cocktail-detail/`: the timer section with four states (idle, running with `role="timer"`, ended with a banner, text and icon and `role="alert"`, and no section for cocktails without a timer). The timer is cancelled on leaving the page and when the cocktail changes.
+- `features/ingredients/ingredients.page.scss`: search field and clear button 48 px.
+- 33 new tests (183 in total). Commit `feat: add preparation timer with haptics and 48 px Ingredients search (step 9)`.
+
+**Deviations from the plan:**
+- A read-only `cocktailId()` signal on `PreparationTimerService`, which section 8 does not list (an addition only).
+- The `::ng-deep` searchbar block in `ingredients.page.scss` is a copy of the one on the Cocktails page.
+- The tests set a fake `navigator.vibrate`, because the Capacitor plugin proxy cannot be spied on. This means they use the real web Haptics implementation.
+
+**Measured (browser):** timer buttons 62 px (iPhone) and 56 px (Android), searchbars 48 px with a 48 x 48 clear button on Ingredients and Cocktails in both profiles. The "Time's up!" banner has about 10.8:1 contrast in light and dark mode.
+
+**Verifier findings (not fixed in this run):**
+1. Low: `text-transform: capitalize` on the timer line shows "Shake For 0:15".
+2. Low: `cocktailId()` is not in DESIGN section 8. The page effect already cancels a timer when the page is created or the id changes, so the guard that uses it is only an extra safety check, and the test for it would pass without the guard.
+3. Low: a non-integer `preparationTimeSeconds` (for example 12.5) would be shown as "0:12.5" until the first tick. No dataset cocktail sets the field, and `dataset.spec.ts` only checks `> 0`.
+4. Low (process): one test was added after the Red run (182 then 183) and not named in the report.
+
+**SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 5.1 and the on-screen part of 5.2. The recipe-duration path is proven by unit tests only, because no dataset cocktail sets `preparationTimeSeconds`. For the author to check manually: real vibration at zero on the Android phone (APK, step 11), the on-screen end in the real iPhone PWA, and the feel of the timer buttons and the search field.
+
+**Pipeline notes:** the run had one round with no questions during the run. The implementer took about 9 minutes and the verifier about 9 minutes.
