@@ -653,3 +653,39 @@ Each entry contains:
 **SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 4.1 (content, readable text), 4.2 (missing, optional, staples), 6.1 (toggle and persistence after a reload). For the author to check manually: the feel of a real tap on the cards, the toggle and the back button; that favourites stay after a real restart of the Android app and the iPhone PWA (step 11); and that the text is readable on the real phones.
 
 **Pipeline notes:** the implementer took about 6 minutes and the verifier about 5 minutes. The run had no questions and one round.
+
+---
+
+## 2026-11-23 - Pipeline run: `/implement DESIGN.md 8` (Cocktails and Favourites pages)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author asked for step 8: the Cocktails page (search by name and method filter, each item shows whether it can be made now) and the Favourites page (SPEC features 4.3, 4.4, 6.2).
+
+**Round log:**
+1. Orchestrator: step 0 passed (steps 1-7 `done`, step 8 `open`, clean tree, port 4300 free, no browser). BASE = `255bbcb`.
+2. Implementer, round 1: status complete, no open questions. 150 tests, build and lint green. Red run: 21 tests failed before the code was written. It checked the iPhone profile in a headed browser.
+3. Orchestrator: the report had a deviation (a new optional input on the shared card), which only adds to it, so no question was needed. `git add -A`, diff command passed to a new verifier.
+4. Verifier, round 1: **FAIL, cause implementation**. Tests, build and lint green, but three defects: (1) "Can make now" was hard-coded dark green, about 2.7:1 on the dark-mode card (AA needs 4.5:1); (2) in the Material (Android) look the five method-filter buttons need at least 450 px, so "All" and "Blend" were half off-screen on a 360 px phone; (3) one availability test passed on an empty list.
+5. Implementer, round 2 (a new one, with the Verification Report): fixed all three. Light/dark colours (6.3:1 and about 9.3:1), `min-width: 0` on the segment buttons in the md look only, and a test that first asserts the number of cards. Red run of the test: the template was temporarily broken and 13 of 14 tests failed.
+6. Verifier, round 2 (new, fresh context, whole diff against the same BASE): **PASS**. It re-ran tests, build and lint (150 tests), recounted the Red runs (23 new tests, 2 passed on the placeholders, so 21 failed, as claimed), and did its own screen check in both profiles, including a 360 px Material check and dark mode.
+
+**Output:**
+- `features/cocktails/` (search, method filter as `ion-segment`, can-make mark, empty result message) and `features/favourites/` (A-Z list, unknown ids ignored, empty state), each with tests.
+- `shared/components/cocktail-card/`: optional `canMake` input ("Can make now" / "Cannot make yet").
+- 23 new tests (150 in total). Commit `feat: add cocktails and favourites pages (step 8)`.
+
+**Deviations from the plan:**
+- The shared card was changed (it is not in the step's "Touches"), as an addition only. Discover and Favourites do not set the input.
+- The searchbar and its clear button on the Cocktails page were made 48 px high with `::ng-deep` (the searchbar has no shadow DOM). Verifier accepted this.
+- Favourites are sorted A-Z (the design leaves the order open), and the empty state is text only, without a button.
+
+**Verifier findings (not fixed in this run):**
+1. Low: the searchbar's accessible name is Ionic's default "search text". The Ingredients searchbar from step 5 is the same.
+2. Low: DESIGN section 4 ("Shared component") does not mention the card's `canMake` line.
+3. Info: the dark-mode colour uses `prefers-color-scheme`, which is right because `global.scss` uses the system dark palette.
+4. Info: the Ingredients searchbar (step 5) is still 36 px high, which breaks the touch target rule. It is not part of step 8.
+
+**SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 4.3, 4.4, 6.2. For the author to check manually: the feel of a real touch on the segment and the cards, the iOS keyboard over the searchbar, safe areas, and the readability of the green "Can make now" in real system dark mode on a phone.
+
+**Pipeline notes:** the run needed two verification rounds, which is the limit. The first verifier found two real problems that the tests could not catch (dark mode contrast and the Material look), which shows why the screen check by a second agent is needed. The headed 360 px Material check needed a custom viewport, because `resize` does not change the viewport of a headed device profile.
