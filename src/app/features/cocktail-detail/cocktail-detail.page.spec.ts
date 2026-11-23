@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import type { Mock } from 'vitest';
+import { Haptics } from '@capacitor/haptics';
 import { Preferences } from '@capacitor/preferences';
 import { routes } from '../../app.routes';
 import { CocktailService } from '../../core/services/cocktail.service';
+import { PreparationTimerService } from '../../core/services/preparation-timer.service';
 import { UserStateService } from '../../core/services/user-state.service';
 import { CocktailDetailPage } from './cocktail-detail.page';
 
@@ -153,6 +156,179 @@ describe('CocktailDetailPage', () => {
       open('negroni');
 
       expect(q('favourite')?.getAttribute('aria-pressed')).toBe('true');
+    });
+  });
+
+  describe('preparation timer (features 5.1, 5.2)', () => {
+    let timer: PreparationTimerService;
+    // The real web implementation of Haptics calls navigator.vibrate, so that is what the tests watch.
+    let vibrate: Mock;
+
+    const tick = async (ms: number): Promise<void> => {
+      await vi.advanceTimersByTimeAsync(ms);
+      fixture.detectChanges();
+    };
+    const click = (testId: string): void => {
+      (q(testId) as HTMLElement).click();
+      fixture.detectChanges();
+    };
+
+    beforeEach(async () => {
+      vibrate = vi.fn();
+      Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true, writable: true });
+      // The plugin loads its web implementation lazily, so load it before the clock is faked.
+      await Haptics.vibrate();
+      vibrate.mockClear();
+      vi.useFakeTimers();
+      timer = TestBed.inject(PreparationTimerService);
+    });
+
+    afterEach(() => {
+      timer.cancel();
+      vi.useRealTimers();
+      Reflect.deleteProperty(navigator, 'vibrate');
+    });
+
+    it('offers a timer with its duration for a stirred cocktail', () => {
+      open('negroni');
+
+      expect(q('timer')).not.toBeNull();
+      expect(text('timer-duration')).toContain('0:30');
+      expect(q('timer-start')).not.toBeNull();
+      expect(q('timer-remaining')).toBeNull();
+      expect(q('timer-finished')).toBeNull();
+    });
+
+    it('offers a timer with the default duration for a shaken cocktail', () => {
+      open('daiquiri');
+
+      expect(text('timer-duration')).toContain('0:15');
+    });
+
+    it('offers no timer for a built cocktail without a duration', () => {
+      open('mojito');
+
+      expect(q('timer')).toBeNull();
+    });
+
+    it('offers no timer for an unknown cocktail', () => {
+      open('no-such-cocktail');
+
+      expect(q('timer')).toBeNull();
+    });
+
+    it('shows the remaining time after the start, and counts down', async () => {
+      open('negroni');
+
+      click('timer-start');
+      expect(text('timer-remaining')).toBe('0:30');
+      expect(q('timer-start')).toBeNull();
+
+      await tick(5000);
+      expect(text('timer-remaining')).toBe('0:25');
+    });
+
+    it('cancels the timer and offers the start again', async () => {
+      open('negroni');
+      click('timer-start');
+      await tick(5000);
+
+      click('timer-cancel');
+
+      expect(q('timer-remaining')).toBeNull();
+      expect(q('timer-start')).not.toBeNull();
+      expect(timer.remainingSeconds()).toBeUndefined();
+
+      await tick(60_000);
+      expect(vibrate).not.toHaveBeenCalled();
+      expect(q('timer-finished')).toBeNull();
+    });
+
+    it('shows a clear end with text when the time is up, and vibrates', async () => {
+      open('daiquiri');
+      click('timer-start');
+
+      await tick(15_000);
+
+      expect(text('timer-finished')).toContain("Time's up");
+      expect(q('timer-finished')?.getAttribute('role')).toBe('alert');
+      expect(q('timer-remaining')).toBeNull();
+      expect(vibrate).toHaveBeenCalledTimes(1);
+    });
+
+    it('still shows the end when haptics are not available', async () => {
+      Reflect.deleteProperty(navigator, 'vibrate');
+      open('daiquiri');
+      click('timer-start');
+
+      await tick(15_000);
+
+      expect(text('timer-finished')).toContain("Time's up");
+    });
+
+    it('restarts from the end state, and can dismiss it', async () => {
+      open('daiquiri');
+      click('timer-start');
+      await tick(15_000);
+
+      click('timer-restart');
+      expect(q('timer-finished')).toBeNull();
+      expect(text('timer-remaining')).toBe('0:15');
+
+      await tick(15_000);
+      click('timer-dismiss');
+      expect(q('timer-finished')).toBeNull();
+      expect(q('timer-start')).not.toBeNull();
+    });
+
+    it('stops the timer when the user leaves the page', async () => {
+      open('daiquiri');
+      click('timer-start');
+      await tick(3000);
+
+      fixture.destroy();
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      expect(timer.remainingSeconds()).toBeUndefined();
+      expect(vibrate).not.toHaveBeenCalled();
+    });
+
+    it('stops the timer when Ionic navigates away but keeps the page', async () => {
+      open('daiquiri');
+      click('timer-start');
+      await tick(3000);
+
+      fixture.componentInstance.ionViewWillLeave();
+      await tick(60_000);
+
+      expect(timer.remainingSeconds()).toBeUndefined();
+      expect(vibrate).not.toHaveBeenCalled();
+    });
+
+    it('stops the timer when another cocktail is opened', async () => {
+      open('daiquiri');
+      click('timer-start');
+      await tick(3000);
+
+      open('negroni');
+
+      expect(timer.remainingSeconds()).toBeUndefined();
+      expect(q('timer-remaining')).toBeNull();
+      expect(q('timer-start')).not.toBeNull();
+      await tick(60_000);
+      expect(vibrate).not.toHaveBeenCalled();
+    });
+
+    it('does not show the running timer of another cocktail', () => {
+      const daiquiri = TestBed.inject(CocktailService).getById('daiquiri');
+      if (!daiquiri) {
+        throw new Error('daiquiri missing');
+      }
+      timer.start(daiquiri);
+      open('negroni');
+
+      expect(q('timer-remaining')).toBeNull();
+      expect(q('timer-start')).not.toBeNull();
     });
   });
 

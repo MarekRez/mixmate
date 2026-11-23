@@ -59,6 +59,64 @@
       </section>
     }
 
+    @if (duration(); as seconds) {
+      <section class="timer" data-testid="timer">
+        <h2 class="section-title">Timer</h2>
+        <div class="timer-body ion-padding">
+          @if (finished()) {
+            <div class="timer-finished" role="alert" data-testid="timer-finished">
+              <ion-icon name="alarm" aria-hidden="true"></ion-icon>
+              <span>Time's up!</span>
+            </div>
+            <ion-button
+              class="timer-button"
+              data-testid="timer-restart"
+              expand="block"
+              size="large"
+              (click)="startTimer()"
+              >Restart timer</ion-button
+            >
+            <ion-button
+              class="timer-button"
+              data-testid="timer-dismiss"
+              expand="block"
+              size="large"
+              fill="outline"
+              (click)="cancelTimer()"
+              >Dismiss</ion-button
+            >
+          } @else if (remaining() !== undefined) {
+            <p class="timer-remaining" role="timer" aria-label="Time remaining" data-testid="timer-remaining">
+              {{ formatTime(remaining() ?? 0) }}
+            </p>
+            <ion-button
+              class="timer-button"
+              data-testid="timer-cancel"
+              expand="block"
+              size="large"
+              fill="outline"
+              (click)="cancelTimer()"
+              >Cancel timer</ion-button
+            >
+          } @else {
+            <p class="timer-duration" data-testid="timer-duration">
+              {{ cocktail.method }} for {{ formatTime(seconds) }}
+            </p>
+            <ion-button
+              class="timer-button"
+              data-testid="timer-start"
+              expand="block"
+              size="large"
+              (click)="startTimer()"
+            >
+              <ion-icon slot="start" name="timer-outline" aria-hidden="true"></ion-icon>
+              Start timer
+            </ion-button>
+          }
+        </div>
+      </section>
+    }
+
     <section>
       <h2 class="section-title">Steps</h2>
       <ol class="steps" data-testid="steps">

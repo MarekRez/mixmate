@@ -6,3 +6,16 @@ ion-item {
   text-align: center;
   color: var(--ion-color-medium-shade);
 }
+
+// Ionic gives the search field and its clear button only 36 px. The searchbar has no shadow DOM,
+// so ::ng-deep reaches its inner elements. The touch target rule asks for 48 px (DESIGN.md, section 14).
+ion-searchbar ::ng-deep {
+  .searchbar-input {
+    height: 48px;
+  }
+
+  .searchbar-clear-button {
+    width: 48px;
+    min-height: 48px;
+  }
+}
