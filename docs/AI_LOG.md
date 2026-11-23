@@ -689,3 +689,17 @@ Each entry contains:
 **SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 4.3, 4.4, 6.2. For the author to check manually: the feel of a real touch on the segment and the cards, the iOS keyboard over the searchbar, safe areas, and the readability of the green "Can make now" in real system dark mode on a phone.
 
 **Pipeline notes:** the run needed two verification rounds, which is the limit. The first verifier found two real problems that the tests could not catch (dark mode contrast and the Material look), which shows why the screen check by a second agent is needed. The headed 360 px Material check needed a custom viewport, because `resize` does not change the viewport of a headed device profile.
+
+---
+
+## 2026-11-23 - Author decisions after step 8 (Ingredients searchbar, card line)
+
+**Tool:** Claude Code (Claude Sonnet 5.5). The questions were asked by the orchestrator with `AskUserQuestion` (step 4.4 of the skill).
+
+**Question 1 (verifier finding 4):** the searchbar on the Ingredients page (step 5) is still 36 px high, which breaks the touch target rule in `DESIGN.md` section 14. Options: fix it in step 9, a separate small step now, or keep 36 px.
+**Answer of the author:** fix it in step 9 and write it into DESIGN.
+
+**Question 2 (verifier finding 2):** the shared cocktail card has a new optional `canMake` input that `DESIGN.md` section 4 does not mention. Options: add one sentence, or leave it.
+**Answer of the author:** add one sentence.
+
+**Output:** `DESIGN.md`: section 4 "Cocktail card" now names the availability line and the link to the detail; the step 9 row also fixes the Ingredients searchbar (and lists `features/ingredients/` under "Touches").
