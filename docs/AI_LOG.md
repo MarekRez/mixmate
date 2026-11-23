@@ -751,3 +751,16 @@ Each entry contains:
 **Answer of the author:** add it to the design (option A).
 
 **Output:** `DESIGN.md` section 8: the `PreparationTimerService` row now lists `cocktailId()`.
+
+---
+
+## 2026-11-23 - Author decisions during step 10 (denied camera permission, photo size)
+
+**Tool:** Claude Code (Claude Sonnet 5.5). Asked by the orchestrator with `AskUserQuestion` after the first implementer report of step 10 had open questions.
+
+**Question 1:** a refused camera permission needs a message, a cancelled capture must change nothing (`DESIGN.md` section 12). The implementer used a read-only signal `CameraService.permissionDenied`, but section 8 lists `CameraService` without state. Options: keep the signal and add it to section 8, make `takePhoto` throw on denial, or show a message after every capture that returns nothing.
+**Answer of the author:** `takePhoto` throws an error on denial.
+**Output:** `DESIGN.md` section 8: the `CameraService` row now says that `takePhoto` returns nothing only if the user cancelled, and rejects with an error if the permission is denied. The implementation is sent back to the implementer to match this (the signal goes away).
+
+**Question 2:** the photo is stored at the full size from the camera (about 3 to 5 MB). Options: keep it, or resize on the camera (`targetWidth` and `targetHeight`, native only).
+**Answer of the author:** keep the full size. No design change.
