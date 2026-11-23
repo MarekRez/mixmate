@@ -4,6 +4,15 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <p>Coming soon.</p>
+<ion-content>
+  @if (loaded()) {
+    @for (cocktail of favourites(); track cocktail.id) {
+      <app-cocktail-card [cocktail]="cocktail" />
+    } @empty {
+      <div class="empty ion-padding" data-testid="no-favourites">
+        <p>No favourites yet.</p>
+        <p>Open a cocktail and tap "Add to favourites" to save it here.</p>
+      </div>
+    }
+  }
 </ion-content>

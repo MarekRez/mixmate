@@ -45,6 +45,28 @@ describe('CocktailCardComponent', () => {
     expect(link?.querySelector('[data-testid="name"]')).not.toBeNull();
   });
 
+  it('shows no availability by default', () => {
+    expect(root().querySelector('[data-testid="availability"]')).toBeNull();
+  });
+
+  it('says that the cocktail can be made now', () => {
+    fixture.componentRef.setInput('canMake', true);
+    fixture.detectChanges();
+
+    const availability = root().querySelector('[data-testid="availability"]');
+    expect(availability?.textContent).toContain('Can make now');
+    expect(availability?.getAttribute('data-can-make')).toBe('true');
+  });
+
+  it('says that the cocktail cannot be made yet', () => {
+    fixture.componentRef.setInput('canMake', false);
+    fixture.detectChanges();
+
+    const availability = root().querySelector('[data-testid="availability"]');
+    expect(availability?.textContent).toContain('Cannot make yet');
+    expect(availability?.getAttribute('data-can-make')).toBe('false');
+  });
+
   it('names the missing ingredient when one is given', () => {
     fixture.componentRef.setInput('missingIngredient', 'Sweet vermouth');
     fixture.detectChanges();

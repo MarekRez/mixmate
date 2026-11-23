@@ -2,8 +2,34 @@
   <ion-toolbar>
     <ion-title>Cocktails</ion-title>
   </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Search cocktails"
+      [debounce]="0"
+      (ionInput)="onSearch($event)"
+    ></ion-searchbar>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment
+      class="methods"
+      aria-label="Filter by preparation method"
+      [value]="method() ?? 'all'"
+      (ionChange)="onMethod($event)"
+    >
+      <ion-segment-button value="all">All</ion-segment-button>
+      @for (item of methods; track item) {
+        <ion-segment-button [value]="item">{{ item }}</ion-segment-button>
+      }
+    </ion-segment>
+  </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <p>Coming soon.</p>
+<ion-content>
+  @if (loaded()) {
+    @for (cocktail of cocktails(); track cocktail.id) {
+      <app-cocktail-card [cocktail]="cocktail" [canMake]="canMakeIds().has(cocktail.id)" />
+    } @empty {
+      <p class="no-results ion-padding" data-testid="no-results">No cocktail matches your search.</p>
+    }
+  }
 </ion-content>

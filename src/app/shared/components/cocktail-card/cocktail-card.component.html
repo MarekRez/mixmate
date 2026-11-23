@@ -6,6 +6,11 @@
     <ion-card-content>
       <h3 class="name" data-testid="name">{{ cocktail().name }}</h3>
       <p class="method" data-testid="method">{{ cocktail().method }}</p>
+      @if (canMake() !== undefined) {
+        <p class="availability" data-testid="availability" [attr.data-can-make]="canMake()">
+          {{ canMake() ? 'Can make now' : 'Cannot make yet' }}
+        </p>
+      }
       @if (missingIngredient(); as missing) {
         <p class="missing" data-testid="missing">Missing: {{ missing }}</p>
       }

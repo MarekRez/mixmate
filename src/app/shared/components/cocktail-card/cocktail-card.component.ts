@@ -15,4 +15,6 @@ export class CocktailCardComponent {
   readonly cocktail = input.required<Cocktail>();
   /** Display name of the missing ingredient, shown only when given. */
   readonly missingIngredient = input<string>();
+  /** Whether the user can make the cocktail now. Nothing is shown when it is not given. */
+  readonly canMake = input<boolean>();
 }
