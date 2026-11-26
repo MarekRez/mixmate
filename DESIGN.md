@@ -425,7 +425,7 @@ Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run i
 | 7 | Cocktail detail page with the missing-ingredient highlighting and the favourite toggle. Add the `/cocktail/:id` route and the link from the cocktail card (the card has no link until now). Also fix the "Select ingredients" button on Discover so that it follows the touch target rule below (it is 36 px high now). | 4.1, 4.2, 6.1 | `features/cocktail-detail/`, `shared/components/cocktail-card/`, `features/discover/`, `app.routes.ts` | done |
 | 8 | Cocktails page (search and method filter) and Favourites page | 4.3, 4.4, 6.2 | `features/cocktails/`, `features/favourites/` | done |
 | 9 | `PreparationTimerService` and the timer on the detail page, with Capacitor Haptics and the on-screen end. Also make the search field on the Ingredients page at least 48 px high (field and clear button), as step 8 did on Cocktails, so that it follows the touch target rule below (it is 36 px high now). | 5.1, 5.2 | `core/services/`, `features/cocktail-detail/`, `features/ingredients/` | done |
-| 10 | `CameraService` and the photo on the detail page. Add `@capacitor/camera` and `@capacitor/filesystem`. | 7.1, 7.2 | `core/services/`, `features/cocktail-detail/`, `package.json` | open |
+| 10 | `CameraService` and the photo on the detail page. Add `@capacitor/camera` and `@capacitor/filesystem`. | 7.1, 7.2 | `core/services/`, `features/cocktail-detail/`, `package.json` | done |
 | 11 | Delivery: `ng add @angular/pwa` (service worker and manifest), `npx cap add android`, app icon | none (SPEC constraints, section 11 here) | `package.json`, `android/`, `ngsw-config.json`, `manifest` | open |
 
 Rules for all steps:

@@ -764,3 +764,45 @@ Each entry contains:
 
 **Question 2:** the photo is stored at the full size from the camera (about 3 to 5 MB). Options: keep it, or resize on the camera (`targetWidth` and `targetHeight`, native only).
 **Answer of the author:** keep the full size. No design change.
+
+---
+
+## 2026-11-26 - Pipeline run: `/implement DESIGN.md 10` (camera and photo)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author asked for step 10: `CameraService` and the photo on the detail page, with `@capacitor/camera` and `@capacitor/filesystem` (SPEC features 7.1, 7.2).
+
+**Round log:**
+1. Orchestrator: step 0 passed (steps 1-9 `done`, step 10 `open`, clean tree, port 4300 free, no browser, the two plugins not installed). BASE = `cf02afc`.
+2. Implementer, round 1: status complete, but with three open questions (how to report a denied permission, error-text detection, full-size photos). 215 tests, build and lint green. Red run: 25 failures against a stub, after a first attempt that failed only because Capacitor plugin proxies cannot be spied on.
+3. Orchestrator: asked the author with `AskUserQuestion` (two decisions, see below). The answer changed the contract of `takePhoto`, so the decision was written into `DESIGN.md` section 8 and committed on its own (`069971f`). BASE = `069971f`.
+4. Implementer, round 2 (new, with the design and the existing working tree): removed the `permissionDenied` signal, added `CameraPermissionDeniedError`, changed the page. Red run: 4 failures before the code. It also fixed 100 unhandled rejections in the test run (the plugin proxies in the injection-token factories). 219 tests, exit code 0.
+5. Verifier, first attempt: interrupted when the previous session ended, no report. The system did not allow the agent to be resumed, so a new verifier was started after the author said to continue.
+6. Verifier, round 1 (new, fresh context): **PASS**. It ran tests, build and lint itself (219 tests), judged both Red runs credible, and did its own screen check in both profiles with real JPEGs uploaded through the file chooser (headed, one after the other).
+
+**Decisions of the author (`AskUserQuestion`):**
+- A denied camera permission: `takePhoto` rejects with an error, a cancel resolves with nothing (the author chose this over keeping a signal in the service). Written into `DESIGN.md` section 8.
+- Photo size: keep the full size from the camera. No design change.
+
+**Output:**
+- `package.json`: `@capacitor/camera` 8.2.6 and `@capacitor/filesystem` 8.1.5 (the only two dependencies the step names).
+- `core/services/camera.service.ts` (with `CameraPermissionDeniedError`, the plugin injection tokens `CAMERA_PLUGIN` and `FILESYSTEM_PLUGIN`, `takePhoto`, `getPhotoUrl`) and its tests.
+- `features/cocktail-detail/`: the "Your photo" section (photo, "Take photo" / "Replace photo", messages for denied and failed save), the photo is re-read from its file and the reference is removed when the file is gone.
+- 36 new tests (219 in total). Commit `feat: add camera service and cocktail photo (step 10)`.
+
+**Deviations from the plan:**
+- Injection tokens for the two plugins in the service, with fakes in the tests. This departs from the note in 13.1 that tests use the real plugin, because jsdom has no IndexedDB and the camera needs a file chooser.
+- The photo is written from base64 with `writeFile` and not copied with `Filesystem.copy`, which does not work from a blob URL on the web.
+- A generic message ("The photo could not be saved. Please try again.") for a failed save. The design is silent about it.
+
+**Verifier findings (not fixed in this run):**
+1. Low: every plugin error that is not a denial counts as a cancel and is silent, for example Android "No camera available". The two-outcome contract of section 8 allows it.
+2. Low: denial is detected by error text. On the web the file input never gives a permission error, so the message cannot appear in the PWA. On Android 8.x the documented denial (code 0003) matches and a cancel (code 0006) does not. Checking the code would be sturdier.
+3. Low: the full-size photo goes through JavaScript as base64, which may be slow or memory-heavy on an older Android phone.
+4. Low: `getPhotoUrl` returns nothing on any error, so a transient read error removes the reference and leaves an orphan file.
+5. Low: on iPhone the button stays disabled while a capture is open. If iOS does not fire the `cancel` event of the file input, it stays disabled until the user leaves the page.
+
+**SPEC acceptance criteria:** proven by tests and in the browser (both profiles, web file input): 7.1 (photo shown, replaced, cancel changes nothing, one file per cocktail) and 7.2 across a reload. For the author to check manually: the real camera on Android and the iPhone PWA, the permission dialog and the denied message on Android, cancelling the picker in the PWA (the button must work again), and keeping the photo after really closing the Android app and the PWA.
+
+**Pipeline notes:** the run needed two implementer rounds because of the author's decision. The first verifier was lost to a session end, which cost one extra start.
