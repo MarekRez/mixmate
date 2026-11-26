@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Foreground of the Android adaptive icon: the same glass as icon.svg on a transparent
+       canvas, scaled to 85% so it stays inside the 66 dp safe zone of the 108 dp icon.
+       The blue background comes from values/ic_launcher_background.xml. -->
+  <g transform="translate(512 512) scale(0.85) translate(-512 -512)">
+    <g transform="translate(0 15)">
+      <polygon points="262,290 762,290 512,610" fill="#ffffff"/>
+      <rect x="496" y="600" width="32" height="180" fill="#ffffff"/>
+      <rect x="380" y="772" width="264" height="32" rx="16" fill="#ffffff"/>
+      <polygon points="330,350 694,350 512,562" fill="#ffb703"/>
+      <line x1="640" y1="190" x2="500" y2="430" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="565" cy="318" r="40" fill="#ff4d6d" stroke="#0054e9" stroke-width="8"/>
+    </g>
+  </g>
+</svg>
