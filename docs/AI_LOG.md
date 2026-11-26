@@ -832,3 +832,43 @@ Each entry contains:
 
 **Question 2:** the Capacitor template includes its default splash images. Options: leave them (out of the scope of step 11), or generate a MixMate splash.
 **Answer of the author:** leave them. No design change.
+
+---
+
+## 2026-11-27 - Pipeline run: `/implement DESIGN.md 11` (delivery: PWA, Android, icon)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author asked for step 11, the last one: `ng add @angular/pwa` (service worker and manifest), `npx cap add android` and the app icon (the SPEC constraints on platforms and offline use, section 11 of the design).
+
+**Round log:**
+1. Orchestrator: step 0 passed (steps 1-10 `done`, step 11 `open`, clean tree, no `android/` folder, port 4300 free, no browser). BASE = `f2ff379`.
+2. Implementer, round 1: status complete, with open questions (Android CAMERA permission, splash, status bar style). 235 tests, build, lint and `cap sync` green. Red run: the new `delivery.spec.ts` failed at collection (no `ngsw-config.json`), and a mutation proof showed that the spec catches a missing `/assets/data/**` line. It did its own PWA check (offline in both engines). The APK was not built, because there is no Android SDK on this machine.
+3. Orchestrator: asked the author with `AskUserQuestion` (two decisions, see below). The answer on `CAMERA` departs from the plugin documentation, so it was written into `DESIGN.md` section 10 and committed on its own (`16fd817`). BASE = `16fd817`.
+4. Implementer, round 2 (new, small): added the `CAMERA` permission to the Android manifest after a Red run (1 failing test), 235 tests, build, lint and `cap sync` green.
+5. Orchestrator: `git add -A` (67 files), the verifier got the design, the scope, the report, the diff command and a list of nine points to check.
+6. Verifier, round 1: **PASS**. It ran tests, build and lint itself (235 tests), judged the Red runs credible, compared its own `ngsw.json` with the build output, and proved offline use in its own headed Chromium and WebKit sessions (worker active, 35 + 39 cached files, the server stopped, app, JSON data, 32 images and a cocktail detail still loaded). It looked at three icon files and checked that no generated or machine-specific file is tracked.
+
+**Decisions of the author (`AskUserQuestion`):**
+- Declare the Android `CAMERA` permission (the plugin asks at runtime, so "permission denied" can happen on Android). Written into `DESIGN.md` section 10.
+- Leave the Capacitor template splash images. No design change.
+
+**Output:**
+- `package.json`: `@angular/service-worker` 22.1.7 (from `ng add`; `@angular/pwa` itself is not left in) and `@capacitor/android` 8.5.3. (`ng add @angular/pwa` without a version picked an old v12, so it was run as `@angular/pwa@22.1.8`.)
+- Service worker in production builds only (`provideServiceWorker(..., { enabled: !isDevMode() })`), `ngsw-config.json` with a prefetched `app` group and a prefetched `data` group (JSON, 32 cocktail images, icons), `src/manifest.webmanifest` (MixMate, standalone, theme `#0054e9`), and the iOS tags in `src/index.html`.
+- `android/` (Capacitor template, `minSdkVersion` 24, `sk.mixmate.app`, `CAMERA` permission and the camera feature with `required="false"`), generated files ignored by Capacitor's own `.gitignore`.
+- An original icon (a white cocktail glass with an amber drink on blue): `resources/icon.svg` and `icon-foreground.svg`, PNGs for the PWA (192, 512, maskable 512), the apple-touch-icon (180) and the Android launcher (five densities, rendered with a throw-away Node script and the installed Playwright, nothing added to the project).
+- `src/app/delivery.spec.ts`: 16 configuration tests (235 tests in total). Commit `feat: add PWA, Android project and app icon (step 11)`.
+
+**Deviations from the plan:** none against the design. The manifest is at `src/manifest.webmanifest` and the icons are in `src/assets/icon/` (the schematic's `public/` folder was not used).
+
+**Verifier findings (not fixed in this run):**
+1. Low: the template test `ExampleInstrumentedTest.java` still expects the package `com.getcapacitor.app` and would fail if the author runs the instrumented tests in Android Studio.
+2. Low: the browser-tab icon `src/assets/icon/favicon.png` is still the Ionic logo.
+3. Low (design gap): `index.html` has `<base href="/">`. Hosting on a project site such as GitHub Pages (`/mixmate/`) with a plain `ng build` gives a blank page, and a deep link before the service worker is installed gives a 404. A deploy hint is missing.
+4. Low (design documentation): section 11 names `@angular/pwa` as the new dependency, but `@angular/service-worker` and `@capacitor/android` were added, and the status column of section 10 still says "to install" for Camera, Preferences and Filesystem.
+5. Info: the APK build was not run anywhere (no Android SDK here). After a fresh clone the author must run `npx ng build` and `npx cap sync android` before Android Studio, because the web assets and `capacitor-cordova-android-plugins` are generated and ignored.
+
+**SPEC acceptance criteria:** proven by tests and in the browser: offline use (app shell, routes, JSON data, 32 images, a detail page, in both engines), English UI, and by configuration checks: the manifest, icons, `minSdkVersion` 24, the permissions and the app id. For the author to check manually on devices: building the APK in Android Studio and installing it on the old Android phone or an emulator (also that its WebView is a recent Chromium, because Angular 22 needs about version 119 or newer), the launcher icon, Add to Home Screen on the iPhone over HTTPS with the standalone look and the safe areas, airplane mode, and the camera, permission dialog, haptics and kept photos on both devices.
+
+**Pipeline notes:** the verifier took about 16 minutes and the implementer about 17 minutes, the longest run so far, because of two browser engines, the offline proof and the Android project. This was the last step of the design: all eleven steps are `done`.
