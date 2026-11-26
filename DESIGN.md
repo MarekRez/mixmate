@@ -303,7 +303,7 @@ Every plugin is used through a service. Each plugin has a web implementation, wh
 | Preferences | `@capacitor/preferences` | user state | native storage | `localStorage` | to install |
 | Filesystem | `@capacitor/filesystem` | storing photo files | app data directory | IndexedDB | to install |
 
-- **Camera permissions:** Android permissions are set according to the Capacitor Camera documentation. The PWA needs HTTPS for camera access, which the hosting in section 11 provides.
+- **Camera permissions:** the Android manifest declares the `CAMERA` permission (the plugin documentation says it is optional, but with it the plugin asks the user at runtime, so the "permission denied" case of section 12 can happen on Android) and the camera feature with `required="false"`, so that a device or emulator without a camera can still install the app. The PWA needs HTTPS for camera access, which the hosting in section 11 provides.
 - **Graceful degradation:** if a native capability is not available, the app must not crash. For example, the timer end is always shown on screen as well.
 - **Accelerometer:** not used in version 1.
 

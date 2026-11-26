@@ -819,3 +819,16 @@ Each entry contains:
 
 **Question 2 (verifier finding 1):** every plugin error other than a denied permission counts as a cancel and is silent, for example "No camera available" on an Android device or emulator without a camera. Options: keep it silent, or show a message for other errors too.
 **Answer of the author:** keep it silent. It is to be checked on a real Android device in step 11. No design change.
+
+---
+
+## 2026-11-27 - Author decisions during step 11 (Android camera permission, splash)
+
+**Tool:** Claude Code (Claude Sonnet 5.5). Asked by the orchestrator with `AskUserQuestion` after the first implementer report of step 11 had open questions.
+
+**Question 1:** the documentation of `@capacitor/camera` 8.x says that Android needs no `CAMERA` permission (the plugin opens the stock camera app), so the implementer did not declare it. Then the "permission denied" case of `DESIGN.md` section 12 and SPEC 7.1 practically cannot happen on Android. Options: declare `CAMERA` (the plugin then asks at runtime), or do not declare it.
+**Answer of the author:** declare `CAMERA`.
+**Output:** `DESIGN.md` section 10: the Android manifest declares `CAMERA` and the camera feature with `required="false"`. The implementation is sent back to the implementer to match this.
+
+**Question 2:** the Capacitor template includes its default splash images. Options: leave them (out of the scope of step 11), or generate a MixMate splash.
+**Answer of the author:** leave them. No design change.
