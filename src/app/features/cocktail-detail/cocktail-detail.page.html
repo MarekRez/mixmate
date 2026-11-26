@@ -125,6 +125,32 @@
         }
       </ol>
     </section>
+
+    @if (loaded()) {
+      <section class="photo" data-testid="photo-section">
+        <h2 class="section-title">Your photo</h2>
+        <div class="photo-body ion-padding">
+          @if (photoUrl(); as url) {
+            <img class="photo-image" data-testid="photo" [src]="url" [alt]="'Your photo of ' + cocktail.name" />
+          }
+          @if (photoMessage(); as message) {
+            <p class="photo-message" role="alert" data-testid="photo-message">{{ message }}</p>
+          }
+          <ion-button
+            class="photo-button"
+            data-testid="photo-button"
+            expand="block"
+            size="large"
+            [fill]="photoUrl() ? 'outline' : 'solid'"
+            [disabled]="photoBusy()"
+            (click)="takePhoto()"
+          >
+            <ion-icon slot="start" name="camera" aria-hidden="true"></ion-icon>
+            {{ photoUrl() ? 'Replace photo' : 'Take photo' }}
+          </ion-button>
+        </div>
+      </section>
+    }
   } @else if (loaded()) {
     <div class="not-found ion-padding" data-testid="not-found">
       <p>This cocktail was not found.</p>

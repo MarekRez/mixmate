@@ -4,6 +4,7 @@ import type { Mock } from 'vitest';
 import { Haptics } from '@capacitor/haptics';
 import { Preferences } from '@capacitor/preferences';
 import { routes } from '../../app.routes';
+import { CameraPermissionDeniedError, CameraService } from '../../core/services/camera.service';
 import { CocktailService } from '../../core/services/cocktail.service';
 import { PreparationTimerService } from '../../core/services/preparation-timer.service';
 import { UserStateService } from '../../core/services/user-state.service';
@@ -329,6 +330,240 @@ describe('CocktailDetailPage', () => {
 
       expect(q('timer-remaining')).toBeNull();
       expect(q('timer-start')).not.toBeNull();
+    });
+  });
+
+  describe('photo (features 7.1, 7.2)', () => {
+    let camera: CameraService;
+    let takePhoto: ReturnType<typeof vi.spyOn>;
+    let getPhotoUrl: ReturnType<typeof vi.spyOn>;
+
+    const PHOTO_URL = 'data:image/jpeg;base64,AAAA';
+    const photo = (): HTMLImageElement | null => q('photo') as HTMLImageElement | null;
+    const flush = async (): Promise<void> => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const tapPhotoButton = async (): Promise<void> => {
+      (q('photo-button') as HTMLElement).click();
+      await flush();
+    };
+
+    beforeEach(() => {
+      // The camera and the file storage are covered in the CameraService spec. Here the page is tested against it.
+      camera = TestBed.inject(CameraService);
+      takePhoto = vi.spyOn(camera, 'takePhoto').mockResolvedValue(undefined);
+      getPhotoUrl = vi.spyOn(camera, 'getPhotoUrl').mockResolvedValue(PHOTO_URL);
+    });
+
+    it('offers to take a photo and shows no photo when there is none', async () => {
+      open('negroni');
+      await flush();
+
+      expect(photo()).toBeNull();
+      expect(text('photo-button')).toContain('Take photo');
+      expect(getPhotoUrl).not.toHaveBeenCalled();
+    });
+
+    it('shows the stored photo and offers to replace it', async () => {
+      await userState.setPhoto('negroni', 'negroni-1.jpeg');
+      open('negroni');
+      await flush();
+
+      expect(getPhotoUrl).toHaveBeenCalledWith('negroni-1.jpeg');
+      expect(photo()?.getAttribute('src')).toBe(PHOTO_URL);
+      expect(photo()?.getAttribute('alt')).toContain('Negroni');
+      expect(text('photo-button')).toContain('Replace photo');
+    });
+
+    it('shows no photo, and no photo button, before the stored state is loaded', async () => {
+      await Preferences.clear();
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter([])] });
+      const early = TestBed.createComponent(CocktailDetailPage);
+      early.componentRef.setInput('id', 'negroni');
+      early.detectChanges();
+      const element = early.nativeElement as HTMLElement;
+
+      expect(element.querySelector('[data-testid="photo-button"]')).toBeNull();
+      expect(element.querySelector('[data-testid="photo"]')).toBeNull();
+
+      await TestBed.inject(UserStateService).ready;
+      early.detectChanges();
+
+      expect(element.querySelector('[data-testid="photo-button"]')).not.toBeNull();
+    });
+
+    it('stores and shows the new photo after a capture', async () => {
+      takePhoto.mockResolvedValue('negroni-2.jpeg');
+      open('negroni');
+      await flush();
+
+      await tapPhotoButton();
+      await flush();
+
+      expect(takePhoto).toHaveBeenCalledWith('negroni');
+      expect(userState.cocktailPhotos()).toEqual({ negroni: 'negroni-2.jpeg' });
+      expect(getPhotoUrl).toHaveBeenCalledWith('negroni-2.jpeg');
+      expect(photo()?.getAttribute('src')).toBe(PHOTO_URL);
+      expect(text('photo-button')).toContain('Replace photo');
+      expect(q('photo-message')).toBeNull();
+    });
+
+    it('shows the new photo instead of the previous one', async () => {
+      await userState.setPhoto('negroni', 'negroni-1.jpeg');
+      getPhotoUrl.mockImplementation(async (name: string) => `data:image/jpeg;base64,${name}`);
+      takePhoto.mockResolvedValue('negroni-2.jpeg');
+      open('negroni');
+      await flush();
+      expect(photo()?.getAttribute('src')).toContain('negroni-1.jpeg');
+
+      await tapPhotoButton();
+      await flush();
+
+      expect(userState.cocktailPhotos()).toEqual({ negroni: 'negroni-2.jpeg' });
+      expect(photo()?.getAttribute('src')).toContain('negroni-2.jpeg');
+    });
+
+    it('changes nothing and shows no message when the capture is cancelled', async () => {
+      await userState.setPhoto('negroni', 'negroni-1.jpeg');
+      open('negroni');
+      await flush();
+
+      await tapPhotoButton();
+
+      expect(takePhoto).toHaveBeenCalledTimes(1);
+      expect(userState.cocktailPhotos()).toEqual({ negroni: 'negroni-1.jpeg' });
+      expect(photo()?.getAttribute('src')).toBe(PHOTO_URL);
+      expect(q('photo-message')).toBeNull();
+    });
+
+    it('shows a message only when takePhoto rejects with the permission error, and keeps working', async () => {
+      takePhoto.mockRejectedValue(new CameraPermissionDeniedError('User denied access to camera'));
+      open('negroni');
+      await flush();
+
+      await tapPhotoButton();
+
+      expect(text('photo-message')).toContain('camera is not allowed');
+      expect(q('photo-message')?.getAttribute('role')).toBe('alert');
+      expect(userState.cocktailPhotos()).toEqual({});
+      expect((q('photo-button') as HTMLButtonElement | null)?.hasAttribute('disabled')).toBe(false);
+      expect(q('favourite')).not.toBeNull();
+      expect(q('ingredients')).not.toBeNull();
+    });
+
+    it('can take a photo again after the permission was denied, and the message goes away', async () => {
+      takePhoto.mockRejectedValueOnce(new CameraPermissionDeniedError('denied')).mockResolvedValue('negroni-2.jpeg');
+      open('negroni');
+      await flush();
+      await tapPhotoButton();
+      expect(q('photo-message')).not.toBeNull();
+
+      await tapPhotoButton();
+      await flush();
+
+      expect(takePhoto).toHaveBeenCalledTimes(2);
+      expect(q('photo-message')).toBeNull();
+      expect(userState.cocktailPhotos()).toEqual({ negroni: 'negroni-2.jpeg' });
+    });
+
+    it('does not show the permission message for another error', async () => {
+      takePhoto.mockRejectedValue(new Error('No space left'));
+      open('negroni');
+      await flush();
+
+      await tapPhotoButton();
+
+      expect(text('photo-message')).not.toContain('not allowed');
+    });
+
+    it('shows a short generic message when the photo cannot be saved, and keeps the old photo', async () => {
+      await userState.setPhoto('negroni', 'negroni-1.jpeg');
+      takePhoto.mockRejectedValue(new Error('No space left'));
+      open('negroni');
+      await flush();
+
+      await tapPhotoButton();
+
+      expect(text('photo-message')).toContain('could not be saved');
+      expect(userState.cocktailPhotos()).toEqual({ negroni: 'negroni-1.jpeg' });
+      expect(photo()?.getAttribute('src')).toBe(PHOTO_URL);
+      expect((q('photo-button') as HTMLButtonElement | null)?.hasAttribute('disabled')).toBe(false);
+    });
+
+    it('can take a photo again after any error (the busy state is reset)', async () => {
+      takePhoto.mockRejectedValueOnce(new Error('No space left')).mockRejectedValueOnce(new CameraPermissionDeniedError('denied'));
+      open('negroni');
+      await flush();
+
+      await tapPhotoButton();
+      await tapPhotoButton();
+      await tapPhotoButton();
+
+      expect(takePhoto).toHaveBeenCalledTimes(3);
+    });
+
+    it('shows no photo and removes the reference when the photo file was deleted outside the app', async () => {
+      await userState.setPhoto('negroni', 'negroni-1.jpeg');
+      getPhotoUrl.mockResolvedValue(undefined);
+      open('negroni');
+      await flush();
+      await flush();
+
+      expect(photo()).toBeNull();
+      expect(userState.cocktailPhotos()).toEqual({});
+      expect(text('photo-button')).toContain('Take photo');
+      expect(await Preferences.get({ key: 'cocktailPhotos' })).toEqual({ value: '{}' });
+    });
+
+    it('keeps the photos of other cocktails when one reference is removed', async () => {
+      await userState.setPhoto('negroni', 'negroni-1.jpeg');
+      await userState.setPhoto('daiquiri', 'daiquiri-1.jpeg');
+      getPhotoUrl.mockImplementation(async (name: string) => (name.startsWith('negroni') ? undefined : PHOTO_URL));
+      open('negroni');
+      await flush();
+      await flush();
+
+      expect(userState.cocktailPhotos()).toEqual({ daiquiri: 'daiquiri-1.jpeg' });
+    });
+
+    it('shows only the photo of the cocktail on screen', async () => {
+      await userState.setPhoto('negroni', 'negroni-1.jpeg');
+      open('negroni');
+      await flush();
+      expect(photo()).not.toBeNull();
+
+      open('daiquiri');
+      await flush();
+
+      expect(photo()).toBeNull();
+      expect(text('photo-button')).toContain('Take photo');
+    });
+
+    it('does not start a second capture while one is open', async () => {
+      let finish: (name: string | undefined) => void = () => undefined;
+      takePhoto.mockImplementation(() => new Promise<string | undefined>((resolve) => (finish = resolve)));
+      open('negroni');
+      await flush();
+
+      (q('photo-button') as HTMLElement).click();
+      fixture.detectChanges();
+      (q('photo-button') as HTMLElement).click();
+      fixture.detectChanges();
+
+      expect(takePhoto).toHaveBeenCalledTimes(1);
+      finish(undefined);
+      await flush();
+      await tapPhotoButton();
+      expect(takePhoto).toHaveBeenCalledTimes(2);
+    });
+
+    it('offers no photo for an unknown cocktail', async () => {
+      open('no-such-cocktail');
+      await flush();
+
+      expect(q('photo-button')).toBeNull();
     });
   });
 

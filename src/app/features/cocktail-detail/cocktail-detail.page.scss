@@ -120,3 +120,26 @@ ion-back-button {
 .timer-button {
   margin: 8px 0 0;
 }
+
+.photo-body {
+  text-align: center;
+}
+
+.photo-image {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.photo-message {
+  margin: 0 0 12px;
+  color: var(--ion-color-danger-shade);
+  font-weight: 600;
+}
+
+.photo-button {
+  margin: 0;
+}
