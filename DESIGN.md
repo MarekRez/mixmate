@@ -287,7 +287,7 @@ Notes:
 - `UserStateService` loads all keys at startup and saves a key immediately after each change.
 - A missing or invalid value is replaced by an empty default, so the app never crashes on bad stored data (feature 2.3).
 - IDs that no longer exist in the dataset are ignored.
-- Photo files are copied into `Directory.Data`, because the Camera plugin only returns a temporary file. Storing images as base64 in Preferences is not suitable.
+- Photo files are saved into `Directory.Data`, because the Camera plugin only returns a temporary file. The service reads the photo from the returned path and writes it as base64 with `writeFile`, because `Filesystem.copy` does not work from a blob URL on the web. Storing images as base64 in Preferences is not suitable.
 - A timestamp in the file name makes sure the new image is shown instead of a cached old one.
 
 ---
@@ -367,7 +367,7 @@ The implementer and the verifier agents use exactly these commands, from the rep
 
 | Purpose | Command | Notes |
 |---|---|---|
-| Unit tests | `npx ng test --watch=false` | Vitest in jsdom. Capacitor plugins run with their web implementations, so tests use the real plugin (for example Preferences on `localStorage`) and need no mocks. |
+| Unit tests | `npx ng test --watch=false` | Vitest in jsdom. Capacitor plugins run with their web implementations, so tests use the real plugin (for example Preferences on `localStorage`) and need no mocks. The exception is `CameraService`: jsdom has no IndexedDB and the camera needs a file chooser, so the service gets the Camera and Filesystem plugins through two injection tokens (`CAMERA_PLUGIN`, `FILESYSTEM_PLUGIN`), and its tests provide fakes. |
 | Build (also type-checks) | `npx ng build` | Output goes to `www/`, which is git-ignored. |
 | Lint | `npx ng lint` | |
 | Android sync (step 11 only) | `npx cap sync android` | |

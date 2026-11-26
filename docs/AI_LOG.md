@@ -806,3 +806,16 @@ Each entry contains:
 **SPEC acceptance criteria:** proven by tests and in the browser (both profiles, web file input): 7.1 (photo shown, replaced, cancel changes nothing, one file per cocktail) and 7.2 across a reload. For the author to check manually: the real camera on Android and the iPhone PWA, the permission dialog and the denied message on Android, cancelling the picker in the PWA (the button must work again), and keeping the photo after really closing the Android app and the PWA.
 
 **Pipeline notes:** the run needed two implementer rounds because of the author's decision. The first verifier was lost to a session end, which cost one extra start.
+
+---
+
+## 2026-11-26 - Author decisions after step 10 (DESIGN 9 and 13.1, camera errors)
+
+**Tool:** Claude Code (Claude Sonnet 5.5). Asked by the orchestrator with `AskUserQuestion` (step 4.4 of the skill).
+
+**Question 1 (verifier notes):** `DESIGN.md` section 9 said photo files are "copied" and section 13.1 said tests use the real plugin without mocks, but the code writes the file from base64 and the `CameraService` tests use fakes through injection tokens. Options: add two sentences, or leave it.
+**Answer of the author:** add the two sentences.
+**Output:** `DESIGN.md` section 9 (the photo is written as base64, because `copy` does not work from a blob URL on the web) and section 13.1 (the exception for `CameraService` and the two tokens).
+
+**Question 2 (verifier finding 1):** every plugin error other than a denied permission counts as a cancel and is silent, for example "No camera available" on an Android device or emulator without a camera. Options: keep it silent, or show a message for other errors too.
+**Answer of the author:** keep it silent. It is to be checked on a real Android device in step 11. No design change.
