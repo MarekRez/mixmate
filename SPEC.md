@@ -77,7 +77,7 @@ Priority: **Must** = required for version 1, **Should** = important, but version
 - **Offline:** the app works without an internet connection and without an account.
 - **Data:** there is no backend and no database server. Recipes and ingredients are local JSON files shipped with the app. User data is stored only on the device.
 - **Dataset:** at least 30 cocktails, mainly from the IBA (International Bartenders Association) official cocktails list. The cocktail images are downloaded from the web and shipped with the app, so they work offline. The source URL of each image is recorded in `docs/DATA_SOURCES.md`.
-- **Units:** amounts are in millilitres. Small or inexact amounts use units such as dash, piece or top up.
+- **Units:** amounts are stored in millilitres. Wherever an amount in ml is shown, the app also shows it in US fluid ounces, rounded to one decimal place (for example 30 ml is shown as "30 ml (1 oz)"). Small or inexact amounts use units such as dash, piece or top up, and these are not converted.
 - **Deadline:** the final project presentation at the end of the winter semester 2026/27.
 
 ---
@@ -188,7 +188,7 @@ These criteria are the test plan. A feature is done when all its criteria are me
 ### 4. Recipe catalogue and detail
 
 **4.1 Recipe detail**
-- The detail shows the image, name, method, ingredients with amounts and units, and numbered steps.
+- The detail shows the image, name, method, ingredients with amounts and units, and numbered steps. An amount in ml is also shown in ounces (rounded).
 - The text is readable on a phone without zooming.
 
 **4.2 Missing ingredients in the recipe**

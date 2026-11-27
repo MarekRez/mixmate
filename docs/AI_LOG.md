@@ -872,3 +872,20 @@ Each entry contains:
 **SPEC acceptance criteria:** proven by tests and in the browser: offline use (app shell, routes, JSON data, 32 images, a detail page, in both engines), English UI, and by configuration checks: the manifest, icons, `minSdkVersion` 24, the permissions and the app id. For the author to check manually on devices: building the APK in Android Studio and installing it on the old Android phone or an emulator (also that its WebView is a recent Chromium, because Angular 22 needs about version 119 or newer), the launcher icon, Add to Home Screen on the iPhone over HTTPS with the standalone look and the safe areas, airplane mode, and the camera, permission dialog, haptics and kept photos on both devices.
 
 **Pipeline notes:** the verifier took about 16 minutes and the implementer about 17 minutes, the longest run so far, because of two browser engines, the offline proof and the Android project. This was the last step of the design: all eleven steps are `done`.
+
+---
+
+## 2026-11-27 - Author decisions after step 11 (DESIGN fixes, ounces)
+
+**Tool:** Claude Code (Claude Sonnet 5.5). The two questions of step 4.4 of the skill did not appear as a dialog, so they were asked in text. The author answered "Ano zmen" and added a new request.
+
+**Decision 1 (verifier finding 4):** `DESIGN.md` section 11 named `@angular/pwa` as the new dependency, and section 10 still said "to install" for Camera, Preferences and Filesystem. **Answer of the author:** correct it. **Output:** section 11 now names `@angular/service-worker` and `@capacitor/android`, and section 10 says "installed" for all four plugins.
+
+**Decision 2 (verifier finding 3):** hosting the PWA under a sub-path (GitHub Pages) with a plain build gives a blank page, because `index.html` has `<base href="/">`. **Answer of the author:** write it into the design. **Output:** `DESIGN.md` section 11, a new bullet "Hosting under a sub-path": `npx ng build --base-href /mixmate/` and a copy of `index.html` as `404.html`, or Netlify at the root.
+
+**New request of the author (translated):** wherever amounts in ml are shown, show ounces too (rounded), in the app and in the md files.
+- `SPEC.md` (changed at the author's explicit request): "Units" in the constraints now says that an amount in ml is also shown in US fluid ounces, rounded to one decimal place (for example "30 ml (1 oz)"), and the acceptance criterion of 4.1 has the same sentence.
+- `DESIGN.md`: section 4.4 (the detail), a new dataset rule in section 5 (1 oz = 29.5735 ml, one decimal, a trailing ".0" dropped, other units unchanged), and a new step 12 in the implementation order (a pure formatting function with tests on the detail page; `open`).
+- `docs/BACKLOG.md`: the text of US-4.1.
+- Old log entries and the dataset (`cocktails.json`) are not changed: the data stays in ml, and the oz value is only calculated for the display.
+- **Rounding rule is my choice** (the author said only "rounded"): one decimal place. Whole ounces would show "0 oz" for 10 or 15 ml. The author can change it.

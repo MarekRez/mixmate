@@ -67,7 +67,7 @@ The app uses an Ionic tab bar with four tabs. The cocktail detail opens over the
 
 ### 4.4 Cocktail detail
 - Image, name and method.
-- Ingredients with amounts. Missing ones are highlighted, and optional ones are labelled.
+- Ingredients with amounts. An amount in ml is also shown in ounces. Missing ones are highlighted, and optional ones are labelled.
 - Numbered steps.
 - A timer, when the recipe or its method needs one.
 - A favourite toggle.
@@ -196,6 +196,7 @@ Dataset rules:
   - varieties of one spirit are one ingredient (`rum`, `whiskey`),
   - sweet and dry vermouth are separate,
   - there are no substitutes and no hierarchy.
+- Amounts are stored in millilitres. Wherever an amount in ml is shown, it is also shown in US fluid ounces (1 oz = 29.5735 ml), rounded to one decimal place with a trailing ".0" dropped, for example "30 ml (1 oz)", "15 ml (0.5 oz)", "10 ml (0.3 oz)". Other units (dash, piece, top up and so on) are shown as they are.
 - Every `ingredientId` must exist in `ingredients.json`. A unit test checks this.
 - Images are downloaded from the web (Wikipedia / Wikimedia Commons, as 600 px wide JPEG versions) and saved as `assets/images/cocktails/<cocktail-id>.jpg`. Each file must be a real JPEG of 5-500 KB, and no two cocktails share a file. The source URL of each image is recorded in `docs/DATA_SOURCES.md`. These rules are checked by `images.spec.ts`.
 
@@ -299,9 +300,9 @@ Every plugin is used through a service. Each plugin has a web implementation, wh
 | Integration | Capacitor plugin | Used for | Android app | Web / iPhone PWA | Status |
 |---|---|---|---|---|---|
 | Haptics | `@capacitor/haptics` | vibration when the timer ends | vibrates | nothing (iOS does not let web apps vibrate) | installed |
-| Camera | `@capacitor/camera` | taking a photo of a drink | native camera | file input (`webUseInput`), which opens the iPhone camera | to install |
-| Preferences | `@capacitor/preferences` | user state | native storage | `localStorage` | to install |
-| Filesystem | `@capacitor/filesystem` | storing photo files | app data directory | IndexedDB | to install |
+| Camera | `@capacitor/camera` | taking a photo of a drink | native camera | file input (`webUseInput`), which opens the iPhone camera | installed |
+| Preferences | `@capacitor/preferences` | user state | native storage | `localStorage` | installed |
+| Filesystem | `@capacitor/filesystem` | storing photo files | app data directory | IndexedDB | installed |
 
 - **Camera permissions:** the Android manifest declares the `CAMERA` permission (the plugin documentation says it is optional, but with it the plugin asks the user at runtime, so the "permission denied" case of section 12 can happen on Android) and the camera feature with `required="false"`, so that a device or emulator without a camera can still install the app. The PWA needs HTTPS for camera access, which the hosting in section 11 provides.
 - **Graceful degradation:** if a native capability is not available, the app must not crash. For example, the timer end is always shown on screen as well.
@@ -320,7 +321,8 @@ Development happens on Windows and no Mac is available, so a native iOS build is
 
 - **Offline:** the service worker caches the app, the JSON data and the cocktail images, so the PWA works offline after the first launch.
 - **Storage:** on iPhone, user data and photos live in the browser storage of the web app, so they are only kept on that phone.
-- **New dependency:** `@angular/pwa`, the official Angular package for the service worker and the web app manifest.
+- **New dependencies:** `@angular/service-worker` (installed by `ng add @angular/pwa`, the official Angular schematic for the service worker and the web app manifest) and `@capacitor/android` (needed by `npx cap add android`).
+- **Hosting under a sub-path:** `index.html` has `<base href="/">`. On a project site such as GitHub Pages (`https://<user>.github.io/mixmate/`) build with `npx ng build --base-href /mixmate/` and copy `index.html` to `404.html` (so that a deep link opens the app). On Netlify or a custom domain at the root, no change is needed.
 
 ---
 
@@ -427,6 +429,7 @@ Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run i
 | 9 | `PreparationTimerService` and the timer on the detail page, with Capacitor Haptics and the on-screen end. Also make the search field on the Ingredients page at least 48 px high (field and clear button), as step 8 did on Cocktails, so that it follows the touch target rule below (it is 36 px high now). | 5.1, 5.2 | `core/services/`, `features/cocktail-detail/`, `features/ingredients/` | done |
 | 10 | `CameraService` and the photo on the detail page. Add `@capacitor/camera` and `@capacitor/filesystem`. | 7.1, 7.2 | `core/services/`, `features/cocktail-detail/`, `package.json` | done |
 | 11 | Delivery: `ng add @angular/pwa` (service worker and manifest), `npx cap add android`, app icon | none (SPEC constraints, section 11 here) | `package.json`, `android/`, `ngsw-config.json`, `manifest` | done |
+| 12 | Show every amount in ml also in US fluid ounces on the cocktail detail page, as in the dataset rules in section 5 (a pure formatting function with tests, one decimal place, other units unchanged). | 4.1 | `features/cocktail-detail/` | open |
 
 Rules for all steps:
 - Follow the structure in section 7 and the service interface in section 8. A step must not change a data model or a service interface from this document. If a step cannot be done as written, the agent records a deviation, and the author changes the design afterwards.

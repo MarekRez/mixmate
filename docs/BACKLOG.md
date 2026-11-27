@@ -81,7 +81,7 @@ The Discover screen answers the main question: "What can I make right now?"
 The user can open any recipe and follow it while making the drink.
 
 - **US-4.1 - Recipe detail (Must)**
-  As a home cocktail maker, I want to see the ingredients with quantities, the preparation method and numbered steps, so that I can follow the recipe while making the drink.
+  As a home cocktail maker, I want to see the ingredients with quantities (in ml and in ounces), the preparation method and numbered steps, so that I can follow the recipe while making the drink.
 - **US-4.2 - Missing ingredients in the recipe (Must)**
   As a home cocktail maker, I want missing ingredients to be clearly marked in the recipe, so that I immediately see what I lack.
 - **US-4.3 - Browse and search all cocktails (Should)**
