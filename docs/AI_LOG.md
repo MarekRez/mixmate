@@ -889,3 +889,33 @@ Each entry contains:
 - `docs/BACKLOG.md`: the text of US-4.1.
 - Old log entries and the dataset (`cocktails.json`) are not changed: the data stays in ml, and the oz value is only calculated for the display.
 - **Rounding rule is my choice** (the author said only "rounded"): one decimal place. Whole ounces would show "0 oz" for 10 or 15 ml. The author can change it.
+
+---
+
+## 2026-11-27 - Pipeline run: `/implement DESIGN.md 12` (ounces next to ml)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request:** The author asked for step 12, added after the delivery step: wherever an amount in ml is shown, show it also in US fluid ounces, rounded to one decimal place (SPEC "Units", feature 4.1).
+
+**Round log:**
+1. Orchestrator: step 0 passed (steps 1-11 `done`, step 12 `open`, clean tree, port 4300 free, no browser). BASE = `566ccc3`.
+2. Implementer, round 1: status complete, no open questions, no deviations. 245 tests, build and lint green. Red run: 11 tests failed against a stub before the code was written. It checked the iPhone profile in a headed browser.
+3. Orchestrator: `git add -A`, the verifier got the design, the scope, the report, the diff command and a list of six points to check in particular (the arithmetic, one place for amounts, narrow widths, test strength, the rest of the page, the documents).
+4. Verifier, round 1: **PASS**. It ran tests, build and lint itself (245 tests), judged the Red run credible, and checked the arithmetic with its own script that uses exact integer arithmetic (every distinct ml amount in the dataset and a sweep from 0 to 1000 ml in steps of 0.5: no difference). It did its own screen check in both profiles at 393, 412 and 360 px.
+
+**Output:**
+- `features/cocktail-detail/format-amount.ts` (pure `formatAmount`: 1 oz = 29.5735 ml, `Math.round(x * 10) / 10`, trailing ".0" dropped, other units unchanged) and `format-amount.spec.ts` (9 tests: the five examples, every distinct ml amount of the dataset against a hand-calculated table, the rounding boundaries, fractional ml, 0, other units, no amount).
+- `cocktail-detail.page.ts` and its spec: the local function was replaced by the import, the assertions changed to "30 ml (1 oz)", and a Cuba Libre test (50, 120, 10 ml) was added.
+- 10 new tests (245 in total). `cocktails.json` is unchanged. Commit `feat: show ml amounts also in ounces on the cocktail detail (step 12)`.
+
+**Deviations from the plan:** none.
+
+**Verifier findings (not fixed in this run):**
+1. Info: an amount below about 1.48 ml would show "(0 oz)". No cocktail in the dataset has one (the smallest is 10 ml), and the spec says so on purpose.
+
+**Checked by the verifier in the browser:** "50 ml (1.7 oz)", "120 ml (4.1 oz)", "10 ml (0.3 oz)", "75 ml (2.5 oz)", "30 ml (1 oz)", and unchanged "1 slice" and "as needed". The amount stays on one line at 360 px, even next to a long ingredient name and the "MISSING" badge. The detail page is the only place in the app where an amount is shown. SPEC, DESIGN and BACKLOG describe the same rule as the code.
+
+**SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 4.1 and the "Units" constraint. For the author to check manually: that the ingredient list with the oz values is readable on the real iPhone PWA and in the Android app without zooming.
+
+**Pipeline notes:** one round with no questions. The implementer took about 4 minutes and the verifier about 8 minutes. All twelve steps of the design are now `done`.

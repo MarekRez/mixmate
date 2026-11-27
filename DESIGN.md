@@ -429,7 +429,7 @@ Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run i
 | 9 | `PreparationTimerService` and the timer on the detail page, with Capacitor Haptics and the on-screen end. Also make the search field on the Ingredients page at least 48 px high (field and clear button), as step 8 did on Cocktails, so that it follows the touch target rule below (it is 36 px high now). | 5.1, 5.2 | `core/services/`, `features/cocktail-detail/`, `features/ingredients/` | done |
 | 10 | `CameraService` and the photo on the detail page. Add `@capacitor/camera` and `@capacitor/filesystem`. | 7.1, 7.2 | `core/services/`, `features/cocktail-detail/`, `package.json` | done |
 | 11 | Delivery: `ng add @angular/pwa` (service worker and manifest), `npx cap add android`, app icon | none (SPEC constraints, section 11 here) | `package.json`, `android/`, `ngsw-config.json`, `manifest` | done |
-| 12 | Show every amount in ml also in US fluid ounces on the cocktail detail page, as in the dataset rules in section 5 (a pure formatting function with tests, one decimal place, other units unchanged). | 4.1 | `features/cocktail-detail/` | open |
+| 12 | Show every amount in ml also in US fluid ounces on the cocktail detail page, as in the dataset rules in section 5 (a pure formatting function with tests, one decimal place, other units unchanged). | 4.1 | `features/cocktail-detail/` | done |
 
 Rules for all steps:
 - Follow the structure in section 7 and the service interface in section 8. A step must not change a data model or a service interface from this document. If a step cannot be done as written, the agent records a deviation, and the author changes the design afterwards.
