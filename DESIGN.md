@@ -189,7 +189,7 @@ interface UserState {
 ```
 
 Dataset rules:
-- At least 30 cocktails, mainly from the IBA official cocktails list (feature 1.1).
+- At least 30 cocktails (feature 1.1). They come from the IBA official cocktails list and from well-known European cocktails (for example Italian, French, Spanish, German, British and Central European ones), so the catalogue is not only American. Every cocktail must be a real, documented drink, and `docs/DATA_SOURCES.md` records where its recipe comes from.
 - All names are in English, and IDs are kebab-case.
 - Ingredients are kept simple, as decided in SPEC:
   - a fresh fruit also covers its juice (`lime`, not `lime-juice`),
@@ -430,6 +430,7 @@ Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run i
 | 10 | `CameraService` and the photo on the detail page. Add `@capacitor/camera` and `@capacitor/filesystem`. | 7.1, 7.2 | `core/services/`, `features/cocktail-detail/`, `package.json` | done |
 | 11 | Delivery: `ng add @angular/pwa` (service worker and manifest), `npx cap add android`, app icon | none (SPEC constraints, section 11 here) | `package.json`, `android/`, `ngsw-config.json`, `manifest` | done |
 | 12 | Show every amount in ml also in US fluid ounces on the cocktail detail page, as in the dataset rules in section 5 (a pure formatting function with tests, one decimal place, other units unchanged). | 4.1 | `features/cocktail-detail/` | done |
+| 13 | Extend the catalogue: about 30 more cocktails (so about 60 in total) with the ingredients they need and their images, with a focus on European cocktails, as in the dataset rules in section 5. The data tests are extended with the new data (for example the table of ml amounts in `format-amount.spec.ts`), and `docs/DATA_SOURCES.md` records the recipe and image sources. | 1.1, 1.2 | `assets/data/`, `assets/images/cocktails/`, `core/data/`, `features/cocktail-detail/` (tests only), `docs/DATA_SOURCES.md` | open |
 
 Rules for all steps:
 - Follow the structure in section 7 and the service interface in section 8. A step must not change a data model or a service interface from this document. If a step cannot be done as written, the agent records a deviation, and the author changes the design afterwards.
@@ -445,7 +446,7 @@ Rules for all steps:
 
 | # | Risk | Decision |
 |---|---|---|
-| R1 | The recipes were written from the AI's memory and were not compared with the IBA website. | Accepted for now. Spot-check a few before the presentation (see `docs/DATA_SOURCES.md`). |
+| R1 | The recipes were written from the AI's memory and were not compared with the IBA website or other sources. | Accepted for now. Spot-check a few before the presentation (see `docs/DATA_SOURCES.md`). |
 | R2 | Image licences (CC BY, CC BY-SA) require attribution when the app is published. | Accepted, because the app is not published (SPEC, "Out of scope"). Must be fixed before any publication. |
 | R3 | Capacitor plugins behave differently on Android and on the web (storage, camera, haptics). Unit tests run only the web side. | Services hide the difference (sections 8 and 10). Native behaviour is tested manually (section 13). |
 | R4 | On the iPhone the PWA keeps data in browser storage, which is lost if the user clears the Safari data of the app. | Accepted for version 1. |

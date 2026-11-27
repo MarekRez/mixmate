@@ -919,3 +919,18 @@ Each entry contains:
 **SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 4.1 and the "Units" constraint. For the author to check manually: that the ingredient list with the oz values is readable on the real iPhone PWA and in the Android app without zooming.
 
 **Pipeline notes:** one round with no questions. The implementer took about 4 minutes and the verifier about 8 minutes. All twelve steps of the design are now `done`.
+
+---
+
+## 2026-11-27 - Request: extend the catalogue, more European cocktails (design change)
+
+**Tool:** Claude Code (Claude Sonnet 5.5).
+
+**Request (translated):** only extend the catalogue of ingredients and drinks, with more European cocktails and not only American ones, and add photos.
+
+**Why the documents changed first:** `SPEC.md` and `DESIGN.md` said the cocktails come "mainly from the IBA list". European cocktails that are not on that list would not fit this, so the rule was changed before the data. The work is a new step in the design, run through the pipeline like the others.
+
+**Output:**
+- `SPEC.md` ("Dataset" in the constraints, changed at the author's explicit request): at least 30 cocktails, and the catalogue is not limited to the IBA list but also contains well-known European cocktails.
+- `DESIGN.md`: the dataset rule in section 5 (IBA and well-known European cocktails, every cocktail must be a real documented drink and its recipe source is recorded in `docs/DATA_SOURCES.md`), the risk R1 (not compared with other sources either), and a new step 13 (about 30 more cocktails, about 60 in total, with the ingredients and images they need; `open`).
+- Unchanged: the granularity rule for ingredients and the matching rules from SPEC, the model of the data, and the image rules (real JPEG, 5 to 500 KB, one file per cocktail, source recorded).
