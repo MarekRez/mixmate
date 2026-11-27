@@ -15,7 +15,6 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { alarm, camera, heart, heartOutline, timerOutline } from 'ionicons/icons';
-import { RecipeIngredient } from '../../core/models/cocktail';
 import { CameraPermissionDeniedError, CameraService } from '../../core/services/camera.service';
 import { CocktailMatcherService } from '../../core/services/cocktail-matcher.service';
 import { CocktailService } from '../../core/services/cocktail.service';
@@ -23,11 +22,12 @@ import { IngredientService } from '../../core/services/ingredient.service';
 import { timerDuration } from '../../core/services/preparation-timer';
 import { PreparationTimerService } from '../../core/services/preparation-timer.service';
 import { UserStateService } from '../../core/services/user-state.service';
+import { formatAmount } from './format-amount';
 
 interface IngredientRow {
   id: string;
   name: string;
-  /** "30 ml", or only the unit when there is no amount ("top up"). */
+  /** "30 ml (1 oz)", or only the unit when there is no amount ("top up"). */
   amount: string;
   optional: boolean;
   missing: boolean;
@@ -197,8 +197,4 @@ export class CocktailDetailPage {
       this.userState.toggleFavourite(id).catch(() => undefined);
     }
   }
-}
-
-function formatAmount(item: RecipeIngredient): string {
-  return item.amount === undefined ? item.unit : `${item.amount} ${item.unit}`;
 }

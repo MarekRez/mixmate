@@ -52,8 +52,16 @@ describe('CocktailDetailPage', () => {
 
     it('shows each ingredient with its name, amount and unit', () => {
       expect(text('ingredient-gin')).toContain('Gin');
-      expect(text('amount-gin')).toBe('30 ml');
-      expect(text('amount-sweet-vermouth')).toBe('30 ml');
+      expect(text('amount-gin')).toBe('30 ml (1 oz)');
+      expect(text('amount-sweet-vermouth')).toBe('30 ml (1 oz)');
+    });
+
+    it('shows an amount in ml also in ounces, and other units unchanged', () => {
+      open('cuba-libre');
+      expect(text('amount-rum')).toBe('50 ml (1.7 oz)');
+      expect(text('amount-cola')).toBe('120 ml (4.1 oz)');
+      expect(text('amount-lime')).toBe('10 ml (0.3 oz)');
+      expect(text('amount-ice')).toBe('as needed');
     });
 
     it('shows only the unit when an ingredient has no amount', () => {
