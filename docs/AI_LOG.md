@@ -934,3 +934,45 @@ Each entry contains:
 - `SPEC.md` ("Dataset" in the constraints, changed at the author's explicit request): at least 30 cocktails, and the catalogue is not limited to the IBA list but also contains well-known European cocktails.
 - `DESIGN.md`: the dataset rule in section 5 (IBA and well-known European cocktails, every cocktail must be a real documented drink and its recipe source is recorded in `docs/DATA_SOURCES.md`), the risk R1 (not compared with other sources either), and a new step 13 (about 30 more cocktails, about 60 in total, with the ingredients and images they need; `open`).
 - Unchanged: the granularity rule for ingredients and the matching rules from SPEC, the model of the data, and the image rules (real JPEG, 5 to 500 KB, one file per cocktail, source recorded).
+
+---
+
+## 2026-11-28 - Pipeline run: `/implement DESIGN.md 13` (extend the catalogue, European cocktails)
+
+**Tool:** Claude Code, three roles: orchestrator (Claude Sonnet 5.5, the `/implement` skill), `implementer` (Sonnet) and `verifier` (Opus, fresh context, read-only).
+
+**Request (translated):** only extend the catalogue of ingredients and drinks, with more European cocktails and not only American ones, and add photos. Before the run, `SPEC.md` ("Dataset") and `DESIGN.md` (section 5, risk R1) were changed so that the catalogue is no longer "mainly from the IBA list", and step 13 was added (commit `d240095`). A harmless change by the Angular CLI in `angular.json` (`"analytics": false`) was committed first as a chore at the author's choice (`05324e5`), because the skill needs a clean tree.
+
+**Round log:**
+1. Orchestrator: step 0 passed (steps 1-12 `done`, step 13 `open`, clean tree, port 4300 free, no browser). BASE = `05324e5`.
+2. Implementer, round 1 (a long run, about 30 minutes): status complete, with open questions. 254 tests, build and lint green. Red run: 4 specs failed before the data existed. Recipes were fetched and checked against IBA pages and other sources, the images were downloaded from Wikimedia Commons, resized, and each one was looked at.
+3. Orchestrator: asked the author with `AskUserQuestion` (three questions). The dialog did not appear, so the run stopped and asked in text. Answers of the author: A for the old recipes (fix only the Espresso Martini), and, by default, keep 60 cocktails and leave the card crop.
+4. Implementer, round 2 (the same agent, resumed): re-fetched the IBA page of the Espresso Martini, corrected the coffee liqueur from 10 to 30 ml and added a garnish step, added a test that pins the recipe (Red run: 1 failing test), updated `DATA_SOURCES.md`. 255 tests.
+5. Verifier, first attempt: stopped (by the author by mistake) before it reported. Its dev server and browser process were left running, so the orchestrator stopped them before the next attempt.
+6. Verifier, round 1 (new, fresh context): **PASS**. It ran tests, build and lint itself (255 tests) and judged both Red runs credible. It fetched the IBA pages itself and compared the recipes: all 18 IBA-based new recipes match exactly, and Hugo, Tinto de Verano, Kalimotxo, Wine Spritzer and Becherovka Tonic match their sources. It looked at all new images, hashed them (no duplicates), confirmed author and licence of all 28 on the Commons API, and did its own screen check in both profiles (60 cards, 60 images, 51 ingredient switches, Discover and detail pages of new drinks).
+
+**Decisions of the author:**
+- Old recipes: fix only the Espresso Martini (the other differences from the IBA, Daiquiri, Mojito, Moscow Mule, Dark 'n' Stormy, French 75, Pina Colada, Caipirinha, stay and are documented in `DATA_SOURCES.md`).
+- Keep 60 cocktails (28 new). The crop of the card image (16:9) stays as it is.
+
+**Output:**
+- `src/assets/data/cocktails.json`: 32 -> 60 cocktails. 21 of the 28 new ones are clearly European: Bellini, Rossini, Negroni Sbagliato, Garibaldi, Hugo, Kir, Kir Royale, Between the Sheets, Corpse Reviver No. 2, Pimm's Cup, Bramble, Hanky Panky, Vesper, Blood and Sand, Rusty Nail, Irish Coffee, Gin Basil Smash, Wine Spritzer, Tinto de Verano, Kalimotxo, Becherovka Tonic. The others: Champagne Cocktail, Paloma, Fernet con Coca, Mint Julep, South Side, Brandy Alexander and Rob Roy.
+- `src/assets/data/ingredients.json`: 34 -> 53 (19 new, for example Lillet Blanc, Pimm's, absinthe, Fernet, Becherovka, creme de cassis, red and white wine, lemonade).
+- 28 new JPEGs in `src/assets/images/cocktails/`, each with its Commons page, author and licence in `docs/DATA_SOURCES.md`, which also has a new table with the recipe source and check status of all 60 recipes.
+- Tests only: `dataset.spec.ts`, `images.spec.ts`, `format-amount.spec.ts` (the table of ml amounts extended, and the key comparison sorts numerically, because the old one could never pass with decimal amounts). 255 tests in total. No app code, model, service or dependency changed. Commit `feat: extend the catalogue to 60 cocktails with more European drinks (step 13)`.
+
+**Deviations from the plan:**
+- 28 new cocktails, the low end of "about 30". Pastis was dropped (a single-ingredient drink would always be "missing one" and break the matcher and Discover tests). Radler, Froccs, Black Velvet, Port Tonic, Rebujito, Carajillo, Gimlet, Agua de Valencia, Buck's Fizz and Amaretto Sour were dropped, because no suitable photo or no confidently documented recipe was found.
+- Paloma has no salt (there is no salt ingredient), and the garnish of Garibaldi, Bramble and Paloma is only in the step text, because a test forbids two lines of one ingredient in a recipe.
+
+**Verifier findings (not fixed in this run):**
+1. Low: `DATA_SOURCES.md` says the new images were resized to 600 px width, but `rossini.jpg` is 528x1280 and `kalimotxo.jpg` is 303x400 (also differs from the "600 px wide" rule of `DESIGN.md` section 5). No test checks the width.
+2. Cosmetic: `rossini.jpg` is a poor, very tall phone photo with people's hands and a menu edge on the right; in the 16:9 card only pink foam is visible.
+3. Licence: `rusty-nail.jpg` looks like a scan of a printed photo, and the Flickr title credits another user than the recorded author. Covered by risk R2 (the app is not published), re-check before any publication.
+4. Info: the Pimm's Cup photo has the Pimm's label, Becherovka Tonic has the name embossed on the glass, Kalimotxo has a white border and a hand. Accepted.
+5. Small recipe details: Bellini is built in the glass (the IBA stirs in a mixing glass), Brandy Alexander has no nutmeg garnish, Rob Roy "from memory" has 50 / 25 ml and 2 dashes (Wikipedia gives 45 / 25 ml and 1 dash), the Hugo row does not mention the original lemon balm syrup, and some steps write "creme de cassis" and "Kisfroccs" without accents.
+6. Design text: risk R1 in `DESIGN.md` section 15 still says the recipes were not compared with the IBA website, although `DATA_SOURCES.md` now records the checks.
+
+**SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 1.1 and 1.2. For the author to check manually: the photos (does each show the right drink), the five recipes marked "from memory" (Rossini, Negroni Sbagliato, Pimm's Cup, Blood and Sand, Rob Roy, and the old Vodka Martini, Screwdriver, White Russian, Aperol Spritz, Gin and Tonic), the iPhone PWA with the larger first-launch cache (the images total about 7.3 MB, 1.9 MB of it new), and the Android app, which gets the new data only after `npx cap sync android` and a rebuild.
+
+**Pipeline notes:** this was the longest run (the implementer about 31 minutes, the first verifier about 9 minutes before it was stopped, the second about 20 minutes), because of the recipe checks and the image work. The `AskUserQuestion` dialog did not appear again, and the fallback (stop and ask in text) worked. The resumed implementer (the same agent, through `SendMessage`) worked, while a stopped verifier could not be resumed.
