@@ -976,3 +976,15 @@ Each entry contains:
 **SPEC acceptance criteria:** proven by tests and in the browser (both profiles): 1.1 and 1.2. For the author to check manually: the photos (does each show the right drink), the five recipes marked "from memory" (Rossini, Negroni Sbagliato, Pimm's Cup, Blood and Sand, Rob Roy, and the old Vodka Martini, Screwdriver, White Russian, Aperol Spritz, Gin and Tonic), the iPhone PWA with the larger first-launch cache (the images total about 7.3 MB, 1.9 MB of it new), and the Android app, which gets the new data only after `npx cap sync android` and a rebuild.
 
 **Pipeline notes:** this was the longest run (the implementer about 31 minutes, the first verifier about 9 minutes before it was stopped, the second about 20 minutes), because of the recipe checks and the image work. The `AskUserQuestion` dialog did not appear again, and the fallback (stop and ask in text) worked. The resumed implementer (the same agent, through `SendMessage`) worked, while a stopped verifier could not be resumed.
+
+---
+
+## 2026-11-28 - Documentation fixes after step 13
+
+**Tool:** Claude Code (Claude Sonnet 5.5). The author asked for the two documentation fixes from the verifier's notes.
+
+**Output:**
+- `docs/DATA_SOURCES.md`: the sentence about the image width now names the exceptions (`rossini.jpg` is 528x1280 and cropped, `kalimotxo.jpg` is 303x400 because the source is small, and the Blood and Sand photo was cropped).
+- `DESIGN.md` section 15, risk R1: it now says which recipes were checked against the IBA website or another source in step 13, and that a few recipes are still from memory and marked in `docs/DATA_SOURCES.md`.
+
+No code or data changed.

@@ -446,7 +446,7 @@ Rules for all steps:
 
 | # | Risk | Decision |
 |---|---|---|
-| R1 | The recipes were written from the AI's memory and were not compared with the IBA website or other sources. | Accepted for now. Spot-check a few before the presentation (see `docs/DATA_SOURCES.md`). |
+| R1 | The recipes of the first 32 cocktails were written from the AI's memory. In step 13 most of them were compared with the IBA website and the differences were recorded, and most of the 28 new recipes were checked against the IBA website or another source. Five new ones (Rossini, Negroni Sbagliato, Pimm's Cup, Blood and Sand, Rob Roy) and a few old ones are still from memory, and `docs/DATA_SOURCES.md` marks them. | Accepted for now. Spot-check the marked ones before the presentation. |
 | R2 | Image licences (CC BY, CC BY-SA) require attribution when the app is published. | Accepted, because the app is not published (SPEC, "Out of scope"). Must be fixed before any publication. |
 | R3 | Capacitor plugins behave differently on Android and on the web (storage, camera, haptics). Unit tests run only the web side. | Services hide the difference (sections 8 and 10). Native behaviour is tested manually (section 13). |
 | R4 | On the iPhone the PWA keeps data in browser storage, which is lost if the user clears the Safari data of the app. | Accepted for version 1. |

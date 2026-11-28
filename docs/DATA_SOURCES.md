@@ -83,7 +83,7 @@ Ingredients are kept simple (`SPEC.md`, decided questions): a fresh fruit also c
 
 The images in `src/assets/images/cocktails/` were downloaded from Wikipedia / Wikimedia Commons: the lead image of the English Wikipedia article of each cocktail, or another Commons photo of that drink where the lead image was unsuitable (a person's face, a bottle or a can instead of a glass, or too much text). The table lists the Commons file page of every image, its author and its licence.
 
-The images of step 13 were resized to 600 px width and saved as JPEG. The photos of Rossini and Blood and Sand were also cropped (a book and a napkin with text were cut off).
+The images of step 13 were resized to 600 px width and saved as JPEG, with three exceptions: `rossini.jpg` was cropped (a book was cut off) and is 528x1280 px, `kalimotxo.jpg` is 303x400 px because the source photo is small and was not enlarged, and the photo of Blood and Sand was also cropped (a napkin with text was cut off).
 
 The project is a school project and the app is not published, so the licences were not checked beyond recording them (see SPEC.md, "Out of scope"). Before publishing the app, the attribution that CC BY and CC BY-SA require must be shown in the app, and the images must be re-checked.
 
