@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import cocktailsJson from '../../../assets/data/cocktails.json';
@@ -14,6 +14,21 @@ const MIN_IMAGE_BYTES = 5 * 1024;
 const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
 
 const fileOf = (cocktail: Cocktail) => resolve(process.cwd(), 'src', cocktail.image);
+
+const IMAGE_DIR = resolve(process.cwd(), 'src', 'assets', 'images', 'cocktails');
+const sourcesText = () => readFileSync(resolve(process.cwd(), 'docs', 'DATA_SOURCES.md'), 'utf8');
+
+/** The table rows (cells without the outer pipes) under the "## <heading>" of DATA_SOURCES.md. */
+function tableRows(heading: string): string[][] {
+  const section = sourcesText()
+    .split(/^## /m)
+    .find((part) => part.startsWith(heading));
+
+  return (section ?? '')
+    .split('\n')
+    .filter((line) => line.startsWith('|') && !/^\|[\s|-]+\|$/.test(line))
+    .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
+}
 
 function cocktailsWhere(isBad: (cocktail: Cocktail) => boolean): string[] {
   return cocktails.filter(isBad).map((cocktail) => cocktail.id);
@@ -54,5 +69,43 @@ describe('cocktail images', () => {
     const duplicates = present.filter((_, index) => contents.indexOf(contents[index]) !== index);
 
     expect(duplicates.map((c) => c.id)).toEqual([]);
+  });
+
+  it('has no image file in the folder that no cocktail uses', () => {
+    const used = new Set(cocktails.map((c) => `${c.id}.jpg`));
+
+    expect(readdirSync(IMAGE_DIR).filter((file) => !used.has(file))).toEqual([]);
+  });
+
+  it('lists in DATA_SOURCES.md only image files that exist', () => {
+    const listed = [...sourcesText().matchAll(/`([a-z0-9-]+\.jpg)`/g)].map((match) => match[1]);
+
+    expect(listed.filter((file) => !existsSync(resolve(IMAGE_DIR, file)))).toEqual([]);
+  });
+
+  it('gives every image a table row with its Commons file page, author and licence', () => {
+    const rows = tableRows('Cocktail images');
+    const complete = (c: Cocktail) =>
+      rows.some(
+        ([name, file, page, author, licence]) =>
+          name === c.name &&
+          file === `\`${c.id}.jpg\`` &&
+          page?.includes('https://commons.wikimedia.org/wiki/File:') &&
+          !!author &&
+          !!licence,
+      );
+
+    expect(cocktailsWhere((c) => !complete(c))).toEqual([]);
+  });
+
+  it('records the origin, the recipe source and the check status of every recipe', () => {
+    const rows = tableRows('Recipes and ingredients');
+    const complete = (c: Cocktail) =>
+      rows.some(
+        ([name, origin, source, status]) =>
+          name === c.name && !!origin && !!source && (status === 'checked' || status === 'from memory'),
+      );
+
+    expect(cocktailsWhere((c) => !complete(c))).toEqual([]);
   });
 });

@@ -4,11 +4,86 @@ This file records where the data of MixMate comes from.
 
 ## Recipes and ingredients
 
-`src/assets/data/cocktails.json` and `ingredients.json` were written for this project. The cocktails come mainly from the official cocktail list of the IBA (International Bartenders Association). The recipes were written from the AI's knowledge of the IBA recipes and were **not** compared with the IBA website, so spot-check them before relying on them. Gin and Tonic is a classic that was added for beginners and is not on the IBA list, to the best of our knowledge.
+`src/assets/data/cocktails.json` and `ingredients.json` were written for this project. The catalogue has two parts:
+
+- The cocktails of the first version come mainly from the official cocktail list of the IBA (International Bartenders Association), plus Gin and Tonic, which is a classic for beginners and not an IBA cocktail.
+- Step 13 added 28 cocktails, most of them European (Italian, French, Spanish, English, Scottish, Irish, German, Austrian, Hungarian and Czech) and not only IBA drinks. A few international classics that fit were added too (Paloma, Fernet con Coca, Mint Julep, Southside, Brandy Alexander, Champagne Cocktail).
+
+Every recipe is a real, documented drink. The table below gives the origin of each drink (a general indication), the source of its recipe and a status:
+
+- **checked**: the ingredients and amounts were compared with the named page (the IBA page, Wikipedia or the producer) on 2026-11-27. Where a source gives only a ratio (for example 1 : 1), the serving size in ml was chosen here, and the row says so. Where the app differs from the IBA in some amount, the row says so (the amounts of the first 32 cocktails were not changed, except the Espresso Martini, which was corrected to the IBA recipe in step 13).
+- **from memory**: the ingredients are documented, but the amounts were written from the AI's knowledge and were not found on a page. Spot-check these before relying on them (risk R1 in `DESIGN.md`).
+
+Ingredients are kept simple (`SPEC.md`, decided questions): a fresh fruit also covers its juice, varieties of one spirit are one ingredient, and there are no substitutes. So a recipe may say "Scotch whisky is the traditional choice" in its steps while it uses the ingredient `whiskey`.
+
+| Cocktail | Origin | Recipe source | Status |
+|---|---|---|---|
+| Negroni | Italy | [IBA](https://iba-world.com/iba-cocktail/negroni/) | checked |
+| Old Fashioned | USA | [IBA](https://iba-world.com/iba-cocktail/old-fashioned/) | checked |
+| Manhattan | USA | [IBA](https://iba-world.com/iba-cocktail/manhattan/) (rye in IBA, any whiskey here) | checked |
+| Dry Martini | USA | [IBA](https://iba-world.com/iba-cocktail/dry-martini/) | checked |
+| Vodka Martini | USA | Variant of the Dry Martini, not on the IBA site | from memory |
+| Daiquiri | Cuba | [IBA](https://iba-world.com/iba-cocktail/daiquiri/); differs: IBA 60 ml rum, 20 ml lime, 2 bar spoons sugar | checked |
+| Margarita | Mexico / USA | [IBA](https://iba-world.com/iba-cocktail/margarita/) | checked |
+| Whiskey Sour | USA | [IBA](https://iba-world.com/iba-cocktail/whiskey-sour/) | checked |
+| Cosmopolitan | USA | [IBA](https://iba-world.com/iba-cocktail/cosmopolitan/) | checked |
+| Mojito | Cuba | [IBA](https://iba-world.com/iba-cocktail/mojito/); differs: IBA 45 ml rum, 20 ml lime | checked |
+| Moscow Mule | USA | [IBA](https://iba-world.com/iba-cocktail/moscow-mule/); differs: IBA 10 ml lime | checked |
+| Gin Fizz | USA | [IBA](https://iba-world.com/iba-cocktail/gin-fizz/) | checked |
+| John Collins | England / USA | [IBA](https://iba-world.com/iba-cocktail/john-collins/) | checked |
+| Dark 'n' Stormy | Bermuda | [IBA](https://iba-world.com/iba-cocktail/dark-n-stormy/); differs: IBA has no lime | checked |
+| Cuba Libre | Cuba | [IBA](https://iba-world.com/iba-cocktail/cuba-libre/) | checked |
+| Screwdriver | USA | Not found on the IBA site | from memory |
+| Sea Breeze | USA | [IBA](https://iba-world.com/iba-cocktail/sea-breeze/) | checked |
+| Black Russian | Belgium | [IBA](https://iba-world.com/iba-cocktail/black-russian/) | checked |
+| White Russian | USA | Not found on the IBA site | from memory |
+| Tequila Sunrise | USA | [IBA](https://iba-world.com/iba-cocktail/tequila-sunrise/) | checked |
+| Americano | Italy | [IBA](https://iba-world.com/iba-cocktail/americano/) | checked |
+| Aperol Spritz | Italy | Not found on the IBA site | from memory |
+| Mimosa | France | [IBA](https://iba-world.com/iba-cocktail/mimosa/) | checked |
+| French 75 | France | [IBA](https://iba-world.com/iba-cocktail/french-75/); differs: IBA 15 ml syrup | checked |
+| Sidecar | France | [IBA](https://iba-world.com/iba-cocktail/sidecar/) | checked |
+| White Lady | England | [IBA](https://iba-world.com/iba-cocktail/white-lady/) | checked |
+| Boulevardier | France | [IBA](https://iba-world.com/iba-cocktail/boulevardier/) | checked |
+| Piña Colada | Puerto Rico | [IBA](https://iba-world.com/iba-cocktail/pina-colada/); differs: IBA 50 ml pineapple juice | checked |
+| Long Island Iced Tea | USA | [IBA](https://iba-world.com/iba-cocktail/long-island-iced-tea/) | checked |
+| Caipirinha | Brazil | [IBA](https://iba-world.com/iba-cocktail/caipirinha/); differs: IBA 60 ml cachaça | checked |
+| Gin and Tonic | United Kingdom | Classic highball, not an IBA cocktail | from memory |
+| Espresso Martini | England | [IBA](https://iba-world.com/iba-cocktail/espresso-martini/) (checked 2026-11-28; 50 ml vodka, 30 ml coffee liqueur, 10 ml sugar syrup, one strong espresso, taken as 30 ml) | checked |
+| Bellini | Italy | [IBA](https://iba-world.com/iba-cocktail/bellini/) | checked |
+| Rossini | Italy | Variant of the Bellini with strawberry puree ([IBA](https://iba-world.com/iba-cocktail/bellini/) note, [Wikipedia](https://en.wikipedia.org/wiki/Rossini_(cocktail))); amounts follow the Bellini | from memory |
+| Negroni Sbagliato | Italy | [Wikipedia: Negroni](https://en.wikipedia.org/wiki/Negroni) (sparkling wine instead of gin); the amounts are not given there | from memory |
+| Garibaldi | Italy | [IBA](https://iba-world.com/iba-cocktail/garibaldi/) | checked |
+| Hugo | South Tyrol (Italy) / Austria | [de.wikipedia](https://de.wikipedia.org/wiki/Hugo_(Cocktail)) (original of Roland Gruber: 15 cl prosecco, 2 cl syrup, mint, soda), [Wikipedia](https://en.wikipedia.org/wiki/Hugo_(cocktail)) | checked |
+| Kir | France | [IBA](https://iba-world.com/iba-cocktail/kir/) | checked |
+| Kir Royale | France | [IBA](https://iba-world.com/iba-cocktail/kir/) (note: champagne instead of white wine), [Wikipedia](https://en.wikipedia.org/wiki/Kir_royal) | checked |
+| Between the Sheets | France (Paris) | [IBA](https://iba-world.com/iba-cocktail/between-the-sheets/) | checked |
+| Champagne Cocktail | USA / England | [IBA](https://iba-world.com/iba-cocktail/champagne-cocktail/) (without the optional Grand Marnier) | checked |
+| Corpse Reviver No. 2 | England (London, Savoy Cocktail Book) | [IBA](https://iba-world.com/iba-cocktail/corpse-reviver-2/) | checked |
+| Tinto de Verano | Spain | [Wikipedia](https://en.wikipedia.org/wiki/Tinto_de_verano) (1 part red wine, 1 part lemon soda); the 100 ml serving is chosen here | checked |
+| Kalimotxo | Spain (Basque Country) | [Wikipedia](https://en.wikipedia.org/wiki/Kalimotxo) (equal parts red wine and cola); the 100 ml serving is chosen here | checked |
+| Pimm's Cup | England | [Wikipedia](https://en.wikipedia.org/wiki/Pimm's) (Pimm's No. 1 with lemonade and fruit, mint and cucumber); the amounts are from memory | from memory |
+| Bramble | England (London) | [IBA](https://iba-world.com/iba-cocktail/bramble/) | checked |
+| Hanky Panky | England (London) | [IBA](https://iba-world.com/iba-cocktail/hanky-panky/) | checked |
+| Vesper | England (Casino Royale) | [IBA](https://iba-world.com/iba-cocktail/vesper/) | checked |
+| Blood and Sand | Scotland / England (Savoy Cocktail Book, London) | [Wikipedia](https://en.wikipedia.org/wiki/Blood_and_Sand_(cocktail)) (Scotch, cherry liqueur, sweet vermouth, orange juice); equal parts from memory | from memory |
+| Rusty Nail | Scotland | [IBA](https://iba-world.com/iba-cocktail/rusty-nail/) | checked |
+| Rob Roy | USA (New York), a Scotch whisky drink | [Wikipedia](https://en.wikipedia.org/wiki/Rob_Roy_(cocktail)) (Scotch, sweet vermouth, a dash of Angostura); the amounts are from memory | from memory |
+| Irish Coffee | Ireland | [IBA](https://iba-world.com/iba-cocktail/irish-coffee/) | checked |
+| Gin Basil Smash | Germany (Hamburg) | [IBA](https://iba-world.com/iba-cocktail/gin-basil-smash/) | checked |
+| Wine Spritzer | Austria / Hungary / Central Europe | [Wikipedia](https://en.wikipedia.org/wiki/Spritzer) (Kisfröccs: 1 dl wine, 1 dl soda water) | checked |
+| Becherovka Tonic (Beton) | Czech Republic | [Becherovka](https://www.becherovka.com/en/cocktails/original-beton/) (the producer: 40 ml, 100 ml tonic) | checked |
+| Paloma | Mexico | [IBA](https://iba-world.com/iba-cocktail/paloma/) (without the pinch of salt) | checked |
+| Fernet con Coca | Argentina (Italian fernet) | [IBA](https://iba-world.com/iba-cocktail/fernandito/) (Fernandito) | checked |
+| Mint Julep | USA | [IBA](https://iba-world.com/iba-cocktail/mint-julep/) | checked |
+| Southside | USA | [IBA](https://iba-world.com/iba-cocktail/south-side/) (without the optional egg white) | checked |
+| Brandy Alexander | USA / England | [IBA](https://iba-world.com/iba-cocktail/alexander/) (the IBA lists it as Alexander) | checked |
 
 ## Cocktail images
 
-The images in `src/assets/images/cocktails/` were downloaded from Wikipedia / Wikimedia Commons: the lead image of the English Wikipedia article of each cocktail, in a 600 px wide version (or another Commons photo where that image was unsuitable). The table lists the Commons file page of every image, its author and its licence.
+The images in `src/assets/images/cocktails/` were downloaded from Wikipedia / Wikimedia Commons: the lead image of the English Wikipedia article of each cocktail, or another Commons photo of that drink where the lead image was unsuitable (a person's face, a bottle or a can instead of a glass, or too much text). The table lists the Commons file page of every image, its author and its licence.
+
+The images of step 13 were resized to 600 px width and saved as JPEG. The photos of Rossini and Blood and Sand were also cropped (a book and a napkin with text were cut off).
 
 The project is a school project and the app is not published, so the licences were not checked beyond recording them (see SPEC.md, "Out of scope"). Before publishing the app, the attribution that CC BY and CC BY-SA require must be shown in the app, and the images must be re-checked.
 
@@ -46,3 +121,31 @@ The project is a school project and the app is not published, so the licences we
 | Caipirinha | `caipirinha.jpg` | [Caipirinha_with_lime.jpg](https://commons.wikimedia.org/wiki/File:Caipirinha_with_lime.jpg) | rawpixel.com | CC0 |
 | Gin and Tonic | `gin-and-tonic.jpg` | [Gin_and_Tonic_with_ingredients.jpg](https://commons.wikimedia.org/wiki/File:Gin_and_Tonic_with_ingredients.jpg) | NotFromUtrecht | CC BY-SA 3.0 |
 | Espresso Martini | `espresso-martini.jpg` | [Bistrot_Bruno_Loubet,_Clerkenwell,_London_(4…](https://commons.wikimedia.org/wiki/File:Bistrot_Bruno_Loubet,_Clerkenwell,_London_(4574785649).jpg) | Ewan Munro from London, UK | CC BY-SA 2.0 |
+| Bellini | `bellini.jpg` | [Bellini_Cipriani,_Macaroni_Grill,_Dunwoody_GA.jpg](https://commons.wikimedia.org/wiki/File:Bellini_Cipriani,_Macaroni_Grill,_Dunwoody_GA.jpg) | John Phelan | CC BY-SA 3.0 |
+| Rossini | `rossini.jpg` | [Un_Rossini,_grazie_(467053126).jpg](https://commons.wikimedia.org/wiki/File:Un_Rossini,_grazie_(467053126).jpg) | Luca Conti from Senigallia, Italy | CC BY 2.0 |
+| Negroni Sbagliato | `negroni-sbagliato.jpg` | [Negroni_sbagliato.jpg](https://commons.wikimedia.org/wiki/File:Negroni_sbagliato.jpg) | Wine Dharma | CC BY 2.0 |
+| Garibaldi | `garibaldi.jpg` | [Garibaldi_cocktail_bright.jpg](https://commons.wikimedia.org/wiki/File:Garibaldi_cocktail_bright.jpg) | User:BanjoZebra | CC BY 4.0 |
+| Hugo | `hugo.jpg` | [15-09-26-RalfR-WLC-0059.jpg](https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0059.jpg) | Ralf Roletschek | CC BY-SA 3.0 |
+| Kir | `kir.jpg` | [Kir_cocktail.jpg](https://commons.wikimedia.org/wiki/File:Kir_cocktail.jpg) | Stuart Webster from Southampton, England | CC BY 2.0 |
+| Kir Royale | `kir-royale.jpg` | [15-09-26-RalfR-WLC-0299.jpg](https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0299.jpg) | Ralf Roletschek | CC BY-SA 3.0 |
+| Between the Sheets | `between-the-sheets.jpg` | [Between_The_Sheets_Cocktail.jpg](https://commons.wikimedia.org/wiki/File:Between_The_Sheets_Cocktail.jpg) | Zach | CC BY-SA 4.0 |
+| Champagne Cocktail | `champagne-cocktail.jpg` | [Champagne_cocktail_-_Portal,_Clerkenwell,_London_(4356768748)_(cropped).jpg](https://commons.wikimedia.org/wiki/File:Champagne_cocktail_-_Portal,_Clerkenwell,_London_(4356768748)_(cropped).jpg) | Ewan Munro from London, UK | CC BY-SA 2.0 |
+| Corpse Reviver No. 2 | `corpse-reviver-2.jpg` | [Corpse_Reviver_No._2.jpg](https://commons.wikimedia.org/wiki/File:Corpse_Reviver_No._2.jpg) | Farther Along | CC BY 2.0 |
+| Tinto de Verano | `tinto-de-verano.jpg` | [Tinto_de_Verano_2.jpg](https://commons.wikimedia.org/wiki/File:Tinto_de_Verano_2.jpg) | Xemenendura | CC BY-SA 4.0 |
+| Kalimotxo | `kalimotxo.jpg` | [Mini_de_Kalimotxo.jpg](https://commons.wikimedia.org/wiki/File:Mini_de_Kalimotxo.jpg) | Tripy | CC BY-SA 4.0 |
+| Pimm's Cup | `pimms-cup.jpg` | [Pimm's_Cup.jpg](https://commons.wikimedia.org/wiki/File:Pimm%27s_Cup.jpg) | whitneyinchicago | CC BY 2.0 |
+| Bramble | `bramble.jpg` | [Bramble_Cocktail1.jpg](https://commons.wikimedia.org/wiki/File:Bramble_Cocktail1.jpg) | Erich Wagner (www.eventografie.de) | CC BY-SA 4.0 |
+| Hanky Panky | `hanky-panky.jpg` | [Hanky_Panky_cocktail.jpg](https://commons.wikimedia.org/wiki/File:Hanky_Panky_cocktail.jpg) | Tim Sackton from Somerville, MA | CC BY-SA 2.0 |
+| Vesper | `vesper.jpg` | [Vesper_Cocktail.jpg](https://commons.wikimedia.org/wiki/File:Vesper_Cocktail.jpg) | TabascoMan77 (talk) | CC BY-SA 3.0 |
+| Blood and Sand | `blood-and-sand.jpg` | [VTR_-_Blood_and_Sand.jpg](https://commons.wikimedia.org/wiki/File:VTR_-_Blood_and_Sand.jpg) | Edsel Little | CC BY-SA 2.0 |
+| Rusty Nail | `rusty-nail.jpg` | [Rusty_Nail_a_cocktail_by_@tokenchick13_(16503594826).jpg](https://commons.wikimedia.org/wiki/File:Rusty_Nail_a_cocktail_by_@tokenchick13_(16503594826).jpg) | Brian Child | CC BY-SA 2.0 |
+| Rob Roy | `rob-roy.jpg` | [15-09-26-RalfR-WLC-0266.jpg](https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0266.jpg) | Ralf Roletschek | CC BY-SA 3.0 |
+| Irish Coffee | `irish-coffee.jpg` | [Irish_coffee_glass.jpg](https://commons.wikimedia.org/wiki/File:Irish_coffee_glass.jpg) | jules / stone soup | CC BY 2.0 |
+| Gin Basil Smash | `gin-basil-smash.jpg` | [Gin_Basil_Smash.jpg](https://commons.wikimedia.org/wiki/File:Gin_Basil_Smash.jpg) | Erich Wagner (www.eventografie.de) | CC BY-SA 4.0 |
+| Wine Spritzer | `wine-spritzer.jpg` | [Heuriger_Zum_Renner_Wiener_Spritzer.jpg](https://commons.wikimedia.org/wiki/File:Heuriger_Zum_Renner_Wiener_Spritzer.jpg) | Geolina163 | CC BY-SA 4.0 |
+| Becherovka Tonic (Beton) | `becherovka-tonic.jpg` | [Beton_-_Becherovka_+_tonik.jpg](https://commons.wikimedia.org/wiki/File:Beton_-_Becherovka_%2B_tonik.jpg) | Karlovarská Becherovka | CC BY-SA 3.0 |
+| Paloma | `paloma.jpg` | [Paloma_Cocktail2.jpg](https://commons.wikimedia.org/wiki/File:Paloma_Cocktail2.jpg) | Erich Wagner (www.eventografie.de) | CC BY-SA 4.0 |
+| Fernet con Coca | `fernet-con-coca.jpg` | [Fernet_and_Coke_(Fernet_con_Coca).jpg](https://commons.wikimedia.org/wiki/File:Fernet_and_Coke_(Fernet_con_Coca).jpg) | Will Shenton | CC BY-SA 3.0 |
+| Mint Julep | `mint-julep.jpg` | [Mint_Julep_im_Silberbecher.jpg](https://commons.wikimedia.org/wiki/File:Mint_Julep_im_Silberbecher.jpg) | Cocktailmarler | CC BY-SA 3.0 |
+| Southside | `southside.jpg` | [The_Southside_-_kind_of_a_gin_mojito.jpg](https://commons.wikimedia.org/wiki/File:The_Southside_-_kind_of_a_gin_mojito.jpg) | davidgiesberg | CC BY 2.0 |
+| Brandy Alexander | `brandy-alexander.jpg` | [Brandy_alexander.jpg](https://commons.wikimedia.org/wiki/File:Brandy_alexander.jpg) | Jason Lam | CC BY 2.0 |

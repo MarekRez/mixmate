@@ -6,17 +6,27 @@
   { "id": "tequila", "name": "Tequila", "category": "spirits" },
   { "id": "brandy", "name": "Brandy (or cognac)", "category": "spirits" },
   { "id": "cachaca", "name": "Cachaça", "category": "spirits" },
+  { "id": "absinthe", "name": "Absinthe", "category": "spirits" },
 
   { "id": "campari", "name": "Campari", "category": "liqueurs" },
   { "id": "aperol", "name": "Aperol", "category": "liqueurs" },
   { "id": "orange-liqueur", "name": "Orange liqueur (triple sec)", "category": "liqueurs" },
   { "id": "coffee-liqueur", "name": "Coffee liqueur", "category": "liqueurs" },
+  { "id": "creme-de-cassis", "name": "Crème de cassis", "category": "liqueurs" },
+  { "id": "creme-de-mure", "name": "Blackberry liqueur (crème de mûre)", "category": "liqueurs" },
+  { "id": "creme-de-cacao", "name": "Crème de cacao (brown)", "category": "liqueurs" },
+  { "id": "cherry-liqueur", "name": "Cherry liqueur (Cherry Heering)", "category": "liqueurs" },
+  { "id": "drambuie", "name": "Drambuie", "category": "liqueurs" },
+  { "id": "fernet", "name": "Fernet (Fernet-Branca)", "category": "liqueurs" },
+  { "id": "becherovka", "name": "Becherovka", "category": "liqueurs" },
+  { "id": "pimms", "name": "Pimm's No. 1", "category": "liqueurs" },
 
   { "id": "cranberry-juice", "name": "Cranberry juice", "category": "juices" },
   { "id": "pineapple-juice", "name": "Pineapple juice", "category": "juices" },
 
   { "id": "simple-syrup", "name": "Simple syrup", "category": "syrups" },
   { "id": "grenadine", "name": "Grenadine", "category": "syrups" },
+  { "id": "elderflower-syrup", "name": "Elderflower syrup", "category": "syrups" },
 
   { "id": "angostura-bitters", "name": "Angostura bitters", "category": "bitters" },
 
@@ -25,11 +35,16 @@
   { "id": "orange", "name": "Orange (or orange juice)", "category": "fruit-and-herbs" },
   { "id": "grapefruit", "name": "Grapefruit (or grapefruit juice)", "category": "fruit-and-herbs" },
   { "id": "mint", "name": "Fresh mint", "category": "fruit-and-herbs" },
+  { "id": "peach-puree", "name": "Peach puree (or fresh peach)", "category": "fruit-and-herbs" },
+  { "id": "strawberry", "name": "Strawberries (or strawberry puree)", "category": "fruit-and-herbs" },
+  { "id": "basil", "name": "Fresh basil", "category": "fruit-and-herbs" },
 
   { "id": "soda-water", "name": "Soda water", "category": "mixers" },
   { "id": "tonic-water", "name": "Tonic water", "category": "mixers" },
   { "id": "ginger-beer", "name": "Ginger beer", "category": "mixers" },
   { "id": "cola", "name": "Cola", "category": "mixers" },
+  { "id": "lemonade", "name": "Lemonade (lemon soda)", "category": "mixers" },
+  { "id": "grapefruit-soda", "name": "Grapefruit soda", "category": "mixers" },
 
   { "id": "sweet-vermouth", "name": "Sweet vermouth", "category": "other" },
   { "id": "dry-vermouth", "name": "Dry vermouth", "category": "other" },
@@ -38,6 +53,10 @@
   { "id": "cream", "name": "Cream", "category": "other" },
   { "id": "coconut-cream", "name": "Coconut cream", "category": "other" },
   { "id": "espresso", "name": "Espresso", "category": "other" },
+  { "id": "lillet-blanc", "name": "Lillet Blanc", "category": "other" },
+  { "id": "red-wine", "name": "Red wine", "category": "other" },
+  { "id": "white-wine", "name": "White wine", "category": "other" },
+  { "id": "coffee", "name": "Hot coffee", "category": "other" },
   { "id": "ice", "name": "Ice", "category": "other", "staple": true },
   { "id": "water", "name": "Water", "category": "other", "staple": true }
 ]

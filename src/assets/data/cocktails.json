@@ -558,7 +558,7 @@
     "method": "shake",
     "ingredients": [
       { "ingredientId": "vodka", "amount": 50, "unit": "ml" },
-      { "ingredientId": "coffee-liqueur", "amount": 10, "unit": "ml" },
+      { "ingredientId": "coffee-liqueur", "amount": 30, "unit": "ml" },
       { "ingredientId": "simple-syrup", "amount": 10, "unit": "ml" },
       { "ingredientId": "espresso", "amount": 30, "unit": "ml" },
       { "ingredientId": "ice", "unit": "as needed" }
@@ -566,6 +566,497 @@
     "instructions": [
       "Pour all ingredients into a shaker filled with ice.",
       "Shake hard for about 15 seconds, so that the drink gets a foamy top.",
+      "Strain into a chilled cocktail glass.",
+      "Garnish with three coffee beans."
+    ]
+  },
+  {
+    "id": "bellini",
+    "name": "Bellini",
+    "image": "assets/images/cocktails/bellini.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "sparkling-wine", "amount": 100, "unit": "ml" },
+      { "ingredientId": "peach-puree", "amount": 50, "unit": "ml" }
+    ],
+    "instructions": [
+      "Pour the peach puree into a chilled champagne flute.",
+      "Add the sparkling wine (traditionally prosecco) slowly.",
+      "Stir gently."
+    ]
+  },
+  {
+    "id": "rossini",
+    "name": "Rossini",
+    "image": "assets/images/cocktails/rossini.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "sparkling-wine", "amount": 100, "unit": "ml" },
+      { "ingredientId": "strawberry", "amount": 50, "unit": "ml" }
+    ],
+    "instructions": [
+      "Blend fresh strawberries into a smooth puree (about 50 ml is needed).",
+      "Pour the strawberry puree into a chilled champagne flute.",
+      "Add the sparkling wine (traditionally prosecco) slowly and stir gently."
+    ]
+  },
+  {
+    "id": "negroni-sbagliato",
+    "name": "Negroni Sbagliato",
+    "image": "assets/images/cocktails/negroni-sbagliato.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "campari", "amount": 30, "unit": "ml" },
+      { "ingredientId": "sweet-vermouth", "amount": 30, "unit": "ml" },
+      { "ingredientId": "sparkling-wine", "amount": 60, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" },
+      { "ingredientId": "orange", "amount": 1, "unit": "slice", "optional": true }
+    ],
+    "instructions": [
+      "Fill an old-fashioned glass with ice.",
+      "Pour in the Campari and the sweet vermouth.",
+      "Top up with the sparkling wine (traditionally prosecco), in place of the gin of a Negroni, and stir gently.",
+      "Garnish with an orange slice."
+    ]
+  },
+  {
+    "id": "garibaldi",
+    "name": "Garibaldi",
+    "image": "assets/images/cocktails/garibaldi.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "campari", "amount": 45, "unit": "ml" },
+      { "ingredientId": "orange", "amount": 120, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Fill a highball glass with ice.",
+      "Pour in the Campari and the freshly squeezed orange juice.",
+      "Stir gently and garnish with an orange wedge."
+    ]
+  },
+  {
+    "id": "hugo",
+    "name": "Hugo",
+    "image": "assets/images/cocktails/hugo.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "sparkling-wine", "amount": 150, "unit": "ml" },
+      { "ingredientId": "elderflower-syrup", "amount": 20, "unit": "ml" },
+      { "ingredientId": "mint", "amount": 5, "unit": "leaf" },
+      { "ingredientId": "soda-water", "unit": "top up" },
+      { "ingredientId": "ice", "unit": "as needed" },
+      { "ingredientId": "lime", "amount": 1, "unit": "wedge", "optional": true }
+    ],
+    "instructions": [
+      "Put a few ice cubes and the mint leaves in a large wine glass.",
+      "Add the elderflower syrup and pour in the sparkling wine (traditionally prosecco).",
+      "Top up with a splash of soda water and stir gently.",
+      "Garnish with a lime wedge."
+    ]
+  },
+  {
+    "id": "kir",
+    "name": "Kir",
+    "image": "assets/images/cocktails/kir.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "white-wine", "amount": 90, "unit": "ml" },
+      { "ingredientId": "creme-de-cassis", "amount": 10, "unit": "ml" }
+    ],
+    "instructions": [
+      "Pour the creme de cassis into a wine glass.",
+      "Top up with chilled dry white wine."
+    ]
+  },
+  {
+    "id": "kir-royale",
+    "name": "Kir Royale",
+    "image": "assets/images/cocktails/kir-royale.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "sparkling-wine", "amount": 90, "unit": "ml" },
+      { "ingredientId": "creme-de-cassis", "amount": 10, "unit": "ml" }
+    ],
+    "instructions": [
+      "Pour the creme de cassis into a champagne flute.",
+      "Top up with chilled sparkling wine, traditionally champagne."
+    ]
+  },
+  {
+    "id": "between-the-sheets",
+    "name": "Between the Sheets",
+    "image": "assets/images/cocktails/between-the-sheets.jpg",
+    "method": "shake",
+    "ingredients": [
+      { "ingredientId": "rum", "amount": 30, "unit": "ml" },
+      { "ingredientId": "brandy", "amount": 30, "unit": "ml" },
+      { "ingredientId": "orange-liqueur", "amount": 30, "unit": "ml" },
+      { "ingredientId": "lemon", "amount": 20, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Pour all ingredients into a shaker filled with ice.",
+      "Shake hard for about 15 seconds.",
+      "Strain into a chilled cocktail glass."
+    ]
+  },
+  {
+    "id": "champagne-cocktail",
+    "name": "Champagne Cocktail",
+    "image": "assets/images/cocktails/champagne-cocktail.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "sugar", "amount": 1, "unit": "piece" },
+      { "ingredientId": "angostura-bitters", "amount": 2, "unit": "dash" },
+      { "ingredientId": "brandy", "amount": 10, "unit": "ml" },
+      { "ingredientId": "sparkling-wine", "amount": 90, "unit": "ml" },
+      { "ingredientId": "orange", "amount": 1, "unit": "twist", "optional": true }
+    ],
+    "instructions": [
+      "Put the sugar cube in a champagne flute and soak it with the bitters.",
+      "Add the brandy (traditionally cognac).",
+      "Pour in the chilled sparkling wine, traditionally champagne, slowly.",
+      "Garnish with an orange twist."
+    ]
+  },
+  {
+    "id": "corpse-reviver-2",
+    "name": "Corpse Reviver No. 2",
+    "image": "assets/images/cocktails/corpse-reviver-2.jpg",
+    "method": "shake",
+    "ingredients": [
+      { "ingredientId": "gin", "amount": 30, "unit": "ml" },
+      { "ingredientId": "orange-liqueur", "amount": 30, "unit": "ml" },
+      { "ingredientId": "lillet-blanc", "amount": 30, "unit": "ml" },
+      { "ingredientId": "lemon", "amount": 30, "unit": "ml" },
+      { "ingredientId": "absinthe", "amount": 1, "unit": "dash" },
+      { "ingredientId": "ice", "unit": "as needed" },
+      { "ingredientId": "orange", "amount": 1, "unit": "twist", "optional": true }
+    ],
+    "instructions": [
+      "Pour all ingredients into a shaker filled with ice.",
+      "Shake well for about 15 seconds.",
+      "Strain into a chilled cocktail glass.",
+      "Garnish with an orange twist."
+    ]
+  },
+  {
+    "id": "tinto-de-verano",
+    "name": "Tinto de Verano",
+    "image": "assets/images/cocktails/tinto-de-verano.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "red-wine", "amount": 100, "unit": "ml" },
+      { "ingredientId": "lemonade", "amount": 100, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" },
+      { "ingredientId": "lemon", "amount": 1, "unit": "slice", "optional": true }
+    ],
+    "instructions": [
+      "Fill a tall glass with ice.",
+      "Pour in equal parts red wine and lemonade (lemon soda).",
+      "Stir gently and garnish with a lemon slice."
+    ]
+  },
+  {
+    "id": "kalimotxo",
+    "name": "Kalimotxo",
+    "image": "assets/images/cocktails/kalimotxo.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "red-wine", "amount": 100, "unit": "ml" },
+      { "ingredientId": "cola", "amount": 100, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Fill a tall glass with ice.",
+      "Pour in equal parts red wine and cola.",
+      "Stir gently."
+    ]
+  },
+  {
+    "id": "pimms-cup",
+    "name": "Pimm's Cup",
+    "image": "assets/images/cocktails/pimms-cup.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "pimms", "amount": 50, "unit": "ml" },
+      { "ingredientId": "lemonade", "amount": 150, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" },
+      { "ingredientId": "orange", "amount": 1, "unit": "slice", "optional": true },
+      { "ingredientId": "mint", "amount": 1, "unit": "sprig", "optional": true }
+    ],
+    "instructions": [
+      "Fill a tall glass with ice.",
+      "Pour in the Pimm's No. 1 and top up with lemonade.",
+      "Stir gently.",
+      "Add an orange slice, a sprig of mint and, if you like, slices of cucumber and strawberries."
+    ]
+  },
+  {
+    "id": "bramble",
+    "name": "Bramble",
+    "image": "assets/images/cocktails/bramble.jpg",
+    "method": "shake",
+    "ingredients": [
+      { "ingredientId": "gin", "amount": 50, "unit": "ml" },
+      { "ingredientId": "lemon", "amount": 25, "unit": "ml" },
+      { "ingredientId": "simple-syrup", "amount": 12.5, "unit": "ml" },
+      { "ingredientId": "creme-de-mure", "amount": 15, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Pour the gin, lemon juice and simple syrup into a shaker filled with ice.",
+      "Shake well for about 15 seconds.",
+      "Strain into an old-fashioned glass filled with crushed ice.",
+      "Pour the blackberry liqueur over the top in a circular motion.",
+      "Garnish with a lemon slice."
+    ]
+  },
+  {
+    "id": "hanky-panky",
+    "name": "Hanky Panky",
+    "image": "assets/images/cocktails/hanky-panky.jpg",
+    "method": "stir",
+    "ingredients": [
+      { "ingredientId": "gin", "amount": 45, "unit": "ml" },
+      { "ingredientId": "sweet-vermouth", "amount": 45, "unit": "ml" },
+      { "ingredientId": "fernet", "amount": 7.5, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" },
+      { "ingredientId": "orange", "amount": 1, "unit": "twist", "optional": true }
+    ],
+    "instructions": [
+      "Pour the gin, sweet vermouth and fernet into a mixing glass filled with ice.",
+      "Stir for about 30 seconds, until well chilled.",
+      "Strain into a chilled cocktail glass.",
+      "Garnish with an orange twist."
+    ]
+  },
+  {
+    "id": "vesper",
+    "name": "Vesper",
+    "image": "assets/images/cocktails/vesper.jpg",
+    "method": "shake",
+    "ingredients": [
+      { "ingredientId": "gin", "amount": 45, "unit": "ml" },
+      { "ingredientId": "vodka", "amount": 15, "unit": "ml" },
+      { "ingredientId": "lillet-blanc", "amount": 7.5, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" },
+      { "ingredientId": "lemon", "amount": 1, "unit": "twist", "optional": true }
+    ],
+    "instructions": [
+      "Pour all ingredients into a shaker filled with ice.",
+      "Shake for about 15 seconds.",
+      "Strain into a chilled cocktail glass.",
+      "Garnish with a lemon twist."
+    ]
+  },
+  {
+    "id": "blood-and-sand",
+    "name": "Blood and Sand",
+    "image": "assets/images/cocktails/blood-and-sand.jpg",
+    "method": "shake",
+    "ingredients": [
+      { "ingredientId": "whiskey", "amount": 25, "unit": "ml" },
+      { "ingredientId": "sweet-vermouth", "amount": 25, "unit": "ml" },
+      { "ingredientId": "cherry-liqueur", "amount": 25, "unit": "ml" },
+      { "ingredientId": "orange", "amount": 25, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Pour all ingredients into a shaker filled with ice. Scotch whisky is the traditional choice.",
+      "Shake hard for about 15 seconds.",
+      "Strain into a chilled cocktail glass."
+    ]
+  },
+  {
+    "id": "rusty-nail",
+    "name": "Rusty Nail",
+    "image": "assets/images/cocktails/rusty-nail.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "whiskey", "amount": 45, "unit": "ml" },
+      { "ingredientId": "drambuie", "amount": 25, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" },
+      { "ingredientId": "lemon", "amount": 1, "unit": "twist", "optional": true }
+    ],
+    "instructions": [
+      "Fill an old-fashioned glass with ice.",
+      "Pour in the whiskey (Scotch whisky is the traditional choice) and the Drambuie.",
+      "Stir gently and garnish with a lemon twist."
+    ]
+  },
+  {
+    "id": "rob-roy",
+    "name": "Rob Roy",
+    "image": "assets/images/cocktails/rob-roy.jpg",
+    "method": "stir",
+    "ingredients": [
+      { "ingredientId": "whiskey", "amount": 50, "unit": "ml" },
+      { "ingredientId": "sweet-vermouth", "amount": 25, "unit": "ml" },
+      { "ingredientId": "angostura-bitters", "amount": 2, "unit": "dash" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Pour the whiskey (Scotch whisky is the traditional choice), sweet vermouth and bitters into a mixing glass filled with ice.",
+      "Stir for about 30 seconds, until well chilled.",
+      "Strain into a chilled cocktail glass."
+    ]
+  },
+  {
+    "id": "irish-coffee",
+    "name": "Irish Coffee",
+    "image": "assets/images/cocktails/irish-coffee.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "whiskey", "amount": 50, "unit": "ml" },
+      { "ingredientId": "coffee", "amount": 120, "unit": "ml" },
+      { "ingredientId": "cream", "amount": 50, "unit": "ml" },
+      { "ingredientId": "sugar", "amount": 1, "unit": "tsp" }
+    ],
+    "instructions": [
+      "Pour the hot coffee into a warmed heat-proof glass.",
+      "Add the whiskey (Irish whiskey is the traditional choice) and the sugar, and stir until the sugar has dissolved.",
+      "Pour the chilled cream slowly over the back of a spoon so that it floats on top.",
+      "Do not stir. Drink the coffee through the cream."
+    ]
+  },
+  {
+    "id": "gin-basil-smash",
+    "name": "Gin Basil Smash",
+    "image": "assets/images/cocktails/gin-basil-smash.jpg",
+    "method": "shake",
+    "ingredients": [
+      { "ingredientId": "gin", "amount": 60, "unit": "ml" },
+      { "ingredientId": "lemon", "amount": 22.5, "unit": "ml" },
+      { "ingredientId": "simple-syrup", "amount": 22.5, "unit": "ml" },
+      { "ingredientId": "basil", "amount": 10, "unit": "leaf" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Put the basil leaves in a shaker and press them lightly.",
+      "Add the gin, lemon juice, simple syrup and ice.",
+      "Shake hard for about 15 seconds.",
+      "Strain into a chilled cocktail glass, or over fresh ice in an old-fashioned glass."
+    ]
+  },
+  {
+    "id": "wine-spritzer",
+    "name": "Wine Spritzer",
+    "image": "assets/images/cocktails/wine-spritzer.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "white-wine", "amount": 100, "unit": "ml" },
+      { "ingredientId": "soda-water", "amount": 100, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Pour chilled dry white wine into a tall glass.",
+      "Add the same amount of soda water. In Hungary this is a Kisfroccs.",
+      "Add ice and stir gently."
+    ]
+  },
+  {
+    "id": "becherovka-tonic",
+    "name": "Becherovka Tonic (Beton)",
+    "image": "assets/images/cocktails/becherovka-tonic.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "becherovka", "amount": 40, "unit": "ml" },
+      { "ingredientId": "tonic-water", "amount": 100, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" },
+      { "ingredientId": "lemon", "amount": 1, "unit": "slice", "optional": true }
+    ],
+    "instructions": [
+      "Fill a tall glass with ice.",
+      "Pour in the Becherovka and top up with tonic water.",
+      "Mix carefully with a spoon and garnish with a lemon slice."
+    ]
+  },
+  {
+    "id": "paloma",
+    "name": "Paloma",
+    "image": "assets/images/cocktails/paloma.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "tequila", "amount": 50, "unit": "ml" },
+      { "ingredientId": "lime", "amount": 5, "unit": "ml" },
+      { "ingredientId": "grapefruit-soda", "amount": 100, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Pour the tequila and the lime juice into a highball glass.",
+      "Add ice and a pinch of salt if you like.",
+      "Top up with grapefruit soda and stir gently.",
+      "Garnish with a lime slice."
+    ]
+  },
+  {
+    "id": "fernet-con-coca",
+    "name": "Fernet con Coca",
+    "image": "assets/images/cocktails/fernet-con-coca.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "fernet", "amount": 50, "unit": "ml" },
+      { "ingredientId": "cola", "unit": "top up" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Fill a tall glass with ice.",
+      "Pour in the fernet.",
+      "Top up with cola and stir gently."
+    ]
+  },
+  {
+    "id": "mint-julep",
+    "name": "Mint Julep",
+    "image": "assets/images/cocktails/mint-julep.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "whiskey", "amount": 60, "unit": "ml" },
+      { "ingredientId": "mint", "amount": 4, "unit": "sprig" },
+      { "ingredientId": "sugar", "amount": 1, "unit": "tsp" },
+      { "ingredientId": "water", "amount": 2, "unit": "tsp" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Gently muddle the mint with the sugar and the water in a julep cup or a tall glass.",
+      "Fill the cup with cracked ice and add the whiskey (bourbon is the traditional choice).",
+      "Stir well until the outside of the cup frosts, and garnish with a mint sprig."
+    ]
+  },
+  {
+    "id": "southside",
+    "name": "Southside",
+    "image": "assets/images/cocktails/southside.jpg",
+    "method": "shake",
+    "ingredients": [
+      { "ingredientId": "gin", "amount": 60, "unit": "ml" },
+      { "ingredientId": "lemon", "amount": 30, "unit": "ml" },
+      { "ingredientId": "simple-syrup", "amount": 15, "unit": "ml" },
+      { "ingredientId": "mint", "amount": 6, "unit": "leaf" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Pour all ingredients into a shaker filled with ice.",
+      "Shake well for about 15 seconds.",
+      "Strain through a fine strainer into a chilled cocktail glass."
+    ]
+  },
+  {
+    "id": "brandy-alexander",
+    "name": "Brandy Alexander",
+    "image": "assets/images/cocktails/brandy-alexander.jpg",
+    "method": "shake",
+    "ingredients": [
+      { "ingredientId": "brandy", "amount": 30, "unit": "ml" },
+      { "ingredientId": "creme-de-cacao", "amount": 30, "unit": "ml" },
+      { "ingredientId": "cream", "amount": 30, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Pour all ingredients into a shaker filled with ice.",
+      "Shake well for about 15 seconds.",
       "Strain into a chilled cocktail glass."
     ]
   }

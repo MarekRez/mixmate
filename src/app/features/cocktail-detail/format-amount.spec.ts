@@ -16,9 +16,13 @@ describe('formatAmount', () => {
 
     // Expected values were worked out by hand (ml / 29.5735, one decimal), not with the formula of the code.
     const expectedByHand: Record<number, string> = {
+      5: '5 ml (0.2 oz)', // 0.169
+      7.5: '7.5 ml (0.3 oz)', // 0.254
       10: '10 ml (0.3 oz)', // 0.338
+      12.5: '12.5 ml (0.4 oz)', // 0.423
       15: '15 ml (0.5 oz)', // 0.507
       20: '20 ml (0.7 oz)', // 0.676
+      22.5: '22.5 ml (0.8 oz)', // 0.761
       25: '25 ml (0.8 oz)', // 0.845
       30: '30 ml (1 oz)', // 1.014
       40: '40 ml (1.4 oz)', // 1.353
@@ -43,7 +47,8 @@ describe('formatAmount', () => {
       }
 
       // A new amount in the dataset must get an expected value here too.
-      expect([...amounts].sort((a, b) => a - b)).toEqual(Object.keys(expectedByHand).map(Number));
+      // The keys are sorted as numbers, because an object lists decimal keys such as 7.5 after the whole numbers.
+      expect([...amounts].sort((a, b) => a - b)).toEqual(Object.keys(expectedByHand).map(Number).sort((a, b) => a - b));
       for (const amount of amounts) {
         expect(formatAmount(ml(amount))).toBe(expectedByHand[amount]);
       }
