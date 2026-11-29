@@ -120,6 +120,20 @@ describe('ingredients.json', () => {
     expect([...stapleIds].sort()).toEqual(['ice', 'water']);
   });
 
+  it('gives alcohol by volume only as a number from 1 to 100, and to every spirit and liqueur', () => {
+    for (const ingredient of ingredients) {
+      if (ingredient.abv !== undefined) {
+        expect(ingredient.abv, ingredient.id).toBeGreaterThan(0);
+        expect(ingredient.abv, ingredient.id).toBeLessThanOrEqual(100);
+      }
+    }
+    const withoutAbv = ingredients
+      .filter((ingredient) => ['spirits', 'liqueurs', 'bitters'].includes(ingredient.category))
+      .filter((ingredient) => ingredient.abv === undefined)
+      .map((ingredient) => ingredient.id);
+    expect(withoutAbv).toEqual([]);
+  });
+
   it('no longer has the ingredients the author removed in step 14', () => {
     expect(REMOVED_INGREDIENT_IDS.filter((id) => ingredientIds.has(id))).toEqual([]);
   });

@@ -16,4 +16,6 @@ export interface Ingredient {
   category: IngredientCategory;
   /** Ice, water: always available, never missing, not listed on the Ingredients screen. */
   staple?: boolean;
+  /** Alcohol by volume in percent. Omitted for ingredients without alcohol. Used for the strength of a drink. */
+  abv?: number;
 }
