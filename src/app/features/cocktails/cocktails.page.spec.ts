@@ -181,4 +181,96 @@ describe('CocktailsPage', () => {
       expect(availability('Negroni')?.getAttribute('data-can-make')).toBe('false');
     });
   });
+
+  describe('filters, ingredient search and the count', () => {
+    const chip = (id: string): HTMLElement => root().querySelector(`[data-testid="filter-${id}"]`) as HTMLElement;
+    const count = (): string => root().querySelector('[data-testid="count"]')?.textContent?.trim() ?? '';
+    const click = async (id: string): Promise<void> => {
+      chip(id).click();
+      await refresh();
+    };
+    const select = async (...ids: string[]): Promise<void> => {
+      for (const id of ids) {
+        await userState.toggleIngredient(id);
+      }
+      await refresh();
+    };
+
+    it('shows how many cocktails are listed', async () => {
+      expect(count()).toBe(`${service.cocktails().length} cocktails`);
+
+      await type('negroni');
+
+      expect(count()).toBe(`${cards().length} cocktails`);
+    });
+
+    it('finds cocktails by the name of an ingredient', async () => {
+      await type('campari');
+
+      expect(names()).toEqual(expect.arrayContaining(['Negroni', 'Americano', 'Boulevardier']));
+    });
+
+    it('finds a name without accents', async () => {
+      await type('pina colada');
+
+      expect(names()).toContain('Piña Colada');
+    });
+
+    it('has the three chips, none of them pressed at the start', () => {
+      for (const id of ['can-make', 'favourites', 'no-alcohol']) {
+        expect(chip(id).getAttribute('aria-pressed'), id).toBe('false');
+      }
+    });
+
+    it('shows only what can be made with "Can make", and everything again when it is switched off', async () => {
+      await select('gin', 'campari', 'sweet-vermouth');
+
+      await click('can-make');
+      expect(chip('can-make').getAttribute('aria-pressed')).toBe('true');
+      expect(names()).toEqual(expect.arrayContaining(['Negroni']));
+      expect(names()).not.toContain('Mojito');
+      expect(cards().every((card) => card.querySelector('[data-can-make="true"]') !== null)).toBe(true);
+
+      await click('can-make');
+      expect(names()).toContain('Mojito');
+    });
+
+    it('shows only the favourites with "Favourites"', async () => {
+      await userState.toggleFavourite('negroni');
+      await userState.toggleFavourite('daiquiri');
+      await refresh();
+
+      await click('favourites');
+
+      expect(names().sort()).toEqual(['Daiquiri', 'Negroni']);
+    });
+
+    it('hides every cocktail with alcohol with "No alcohol"', async () => {
+      await click('no-alcohol');
+
+      expect(names()).not.toContain('Negroni');
+      expect(names()).not.toContain('Mojito');
+    });
+
+    it('combines the filters with the search and the method', async () => {
+      await userState.toggleFavourite('negroni');
+      await userState.toggleFavourite('daiquiri');
+      await refresh();
+      await click('favourites');
+
+      await type('campari');
+      expect(names()).toEqual(['Negroni']);
+
+      await type('');
+      await pick('shake');
+      expect(names()).toEqual(['Daiquiri']);
+    });
+
+    it('says that nothing matches when the filters leave no cocktail', async () => {
+      await click('favourites');
+
+      expect(cards()).toHaveLength(0);
+      expect(root().querySelector('[data-testid="no-results"]')).not.toBeNull();
+    });
+  });
 });

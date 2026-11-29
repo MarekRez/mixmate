@@ -4,7 +4,7 @@
   </ion-toolbar>
   <ion-toolbar>
     <ion-searchbar
-      placeholder="Search cocktails"
+      placeholder="Search by name or ingredient"
       [debounce]="0"
       (ionInput)="onSearch($event)"
     ></ion-searchbar>
@@ -21,6 +21,28 @@
         <ion-segment-button [value]="item">{{ item }}</ion-segment-button>
       }
     </ion-segment>
+  </ion-toolbar>
+  <ion-toolbar>
+    <div class="filters" role="group" aria-label="More filters">
+      @for (filter of filters; track filter.id) {
+        <ion-chip
+          class="filter"
+          role="button"
+          tabindex="0"
+          [attr.data-testid]="'filter-' + filter.id"
+          [attr.aria-pressed]="activeFilters().has(filter.id)"
+          [outline]="!activeFilters().has(filter.id)"
+          [color]="activeFilters().has(filter.id) ? 'primary' : undefined"
+          (click)="toggleFilter(filter.id)"
+          (keydown.enter)="toggleFilter(filter.id)"
+          (keydown.space)="toggleFilter(filter.id); $event.preventDefault()"
+          >{{ filter.label }}</ion-chip
+        >
+      }
+      @if (loaded()) {
+        <span class="count" data-testid="count" aria-live="polite">{{ cocktails().length }} cocktails</span>
+      }
+    </div>
   </ion-toolbar>
 </ion-header>
 

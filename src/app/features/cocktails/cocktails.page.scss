@@ -25,3 +25,27 @@ ion-searchbar ::ng-deep {
     min-height: 48px;
   }
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+}
+
+// A chip is 32 px high by default. The touch target rule asks for 48 px (DESIGN.md, section 14).
+.filter {
+  min-height: 48px;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.count {
+  margin-left: auto;
+  padding-right: 8px;
+  font-size: 0.875rem;
+  color: var(--ion-color-medium-shade);
+}
