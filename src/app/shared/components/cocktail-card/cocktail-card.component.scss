@@ -31,11 +31,11 @@
   color: var(--ion-text-color, #000);
 
   // The Ionic success colours are too light for text on white (contrast below 4.5:1), so the green
-  // is set here: dark on the light background, light on the dark one (the app follows the system).
+  // is set here: dark on the light background, light on the dark one (the class of the dark palette is set by the ThemeService).
   &[data-can-make='true'] {
     color: #1b6e36;
 
-    @media (prefers-color-scheme: dark) {
+    :host-context(.ion-palette-dark) & {
       color: #5fd68a;
     }
   }

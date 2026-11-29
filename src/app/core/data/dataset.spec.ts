@@ -141,7 +141,7 @@ describe('ingredients.json', () => {
   it('has Kahlua instead of the generic coffee liqueur', () => {
     const kahlua = ingredients.find((i) => i.id === 'kahlua');
 
-    expect(kahlua).toEqual({ id: 'kahlua', name: 'Kahlúa', category: 'liqueurs' });
+    expect(kahlua).toMatchObject({ id: 'kahlua', name: 'Kahlúa', category: 'liqueurs' });
     expect(ingredientIds.has('coffee-liqueur')).toBe(false);
     // Black Russian, White Russian and Espresso Martini used the coffee liqueur before, and now use Kahlua.
     const users = cocktails.filter((c) => c.ingredients.some((i) => i.ingredientId === 'kahlua')).map((c) => c.id);

@@ -1,9 +1,7 @@
 import { RecipeIngredient } from '../../core/models/cocktail';
+import { UnitMode } from '../../core/models/settings';
 
 const ML_PER_US_FLUID_OUNCE = 29.5735;
-
-/** How amounts in ml are shown: both ("30 ml (1 oz)"), only in ml, or only in ounces. */
-export type UnitMode = 'both' | 'ml' | 'oz';
 
 export interface AmountOptions {
   /** The number of drinks the recipe is made for. The recipe amounts are for one drink. */
