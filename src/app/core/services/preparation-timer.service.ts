@@ -1,7 +1,9 @@
-import { Service, signal } from '@angular/core';
+import { Service, inject, signal } from '@angular/core';
 import { Haptics } from '@capacitor/haptics';
 import { Cocktail } from '../models/cocktail';
 import { timerDuration } from './preparation-timer';
+import { ScreenWakeLockService } from './screen-wake-lock.service';
+import { SettingsService } from './settings.service';
 
 /** How often the remaining time is recalculated. Shorter than a second, so the display never lags. */
 const TICK_MS = 250;
@@ -14,6 +16,8 @@ const TICK_MS = 250;
  */
 @Service()
 export class PreparationTimerService {
+  private readonly settings = inject(SettingsService);
+  private readonly wakeLock = inject(ScreenWakeLockService);
   private readonly remaining = signal<number | undefined>(undefined);
   private readonly cocktail = signal<string | undefined>(undefined);
   private interval: ReturnType<typeof setInterval> | undefined;
@@ -36,6 +40,9 @@ export class PreparationTimerService {
     this.cocktail.set(cocktail.id);
     this.remaining.set(seconds);
     this.interval = setInterval(() => this.tick(endsAt), TICK_MS);
+    if (this.settings.settings().keepAwake) {
+      void this.wakeLock.request();
+    }
   }
 
   /** Stops the timer and clears its state, also the end state. */
@@ -57,6 +64,7 @@ export class PreparationTimerService {
   private stopTicking(): void {
     clearInterval(this.interval);
     this.interval = undefined;
+    void this.wakeLock.release();
   }
 
   /** The web has no haptics on every device (not on iPhone), and the end is shown on screen anyway, so a failure is ignored. */
