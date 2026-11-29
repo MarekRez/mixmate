@@ -988,3 +988,21 @@ Each entry contains:
 - `DESIGN.md` section 15, risk R1: it now says which recipes were checked against the IBA website or another source in step 13, and that a few recipes are still from memory and marked in `docs/DATA_SOURCES.md`.
 
 No code or data changed.
+
+---
+
+## 2026-11-29 - Request: change the catalogue to the author's taste (new step 14)
+
+**Tool:** Claude Code (Claude Sonnet 5.5). The author had tested the app on Netlify on an iPhone and said it all works.
+
+**Request (author, in English):** remove the ingredients cachaça, crème de cassis and Drambuie; add egg whites, Kahlúa and vanilla syrup; remove Caipirinha, Rossini, Bellini and similar, Sbagliato, Kir and Kir Royale, Kalimotxo; add drinks with fruit, for example a blueberry whiskey sour with egg whites and similar combinations; and the Espresso Martini should be with Kahlúa, vanilla syrup, espresso and vodka and maybe coffee bitters.
+
+**Interpretations by the assistant (the author can correct them):**
+- Removing an ingredient removes the cocktails that need it. Drambuie is only used by Rusty Nail, so Rusty Nail goes too (crème de cassis is used only by Kir and Kir Royale, cachaça only by Caipirinha).
+- "Rossini, Bellini etc." was read as Bellini and Rossini (the prosecco and fruit purée drinks). Mimosa and Hugo stay.
+- The ingredient "coffee liqueur" is renamed to Kahlúa (id `kahlua`), because a second ingredient for the same thing would break the ingredient granularity rule of SPEC. Black Russian and White Russian use it too.
+- Coffee bitters is added as an optional ingredient of the Espresso Martini ("maybe"). Optional ingredients are ignored by matching, so it does not block the drink.
+- The Espresso Martini then follows the author's taste, not the IBA recipe, and `DATA_SOURCES.md` has to say so. Ingredients that no cocktail uses after the changes (peach purée, strawberry) are removed, because a test requires every ingredient to be used.
+- The number of new fruit drinks was not given. The target is about 8 to 10, all well-documented drinks with a photo available on Wikimedia Commons.
+
+**Output:** `DESIGN.md`: step 14 in the implementation order (`open`) and a sentence in the dataset rule of section 5 (a documented variant of a classic is a real drink, and a recipe may follow the author's own taste when `DATA_SOURCES.md` says so). The data work is run through the pipeline as step 14.
