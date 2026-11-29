@@ -21,31 +21,70 @@ const CATEGORIES: readonly IngredientCategory[] = [
 ];
 const METHODS: readonly PreparationMethod[] = ['shake', 'stir', 'build', 'blend'];
 
-// Step 13 widened the catalogue beyond the IBA list. These European cocktails (and drinks of
-// European tradition) must stay in it, so that it is not only American drinks (SPEC, "Dataset").
-const EUROPEAN_COCKTAIL_IDS: readonly string[] = [
-  'bellini', // Italy
-  'rossini', // Italy
-  'negroni-sbagliato', // Italy
-  'garibaldi', // Italy
-  'hugo', // South Tyrol (Italy) and Austria
-  'kir', // France
-  'kir-royale', // France
-  'between-the-sheets', // France (Paris)
-  'corpse-reviver-2', // England (Savoy Cocktail Book, London)
-  'tinto-de-verano', // Spain
-  'kalimotxo', // Spain (Basque Country)
-  'pimms-cup', // England
-  'bramble', // England
-  'hanky-panky', // England
-  'vesper', // England
-  'blood-and-sand', // Scotch whisky, Savoy Cocktail Book (London)
-  'rusty-nail', // Scotland
-  'irish-coffee', // Ireland
-  'gin-basil-smash', // Germany
-  'wine-spritzer', // Austria, Hungary and Central Europe
-  'becherovka-tonic', // Czech Republic
+// Step 13 widened the catalogue beyond the IBA list, and step 14 removed some European drinks again
+// (Bellini, Rossini, Negroni Sbagliato, Kir, Kir Royale, Kalimotxo, Rusty Nail) and added others. These
+// European cocktails (and drinks of European tradition) must stay in it, so that it is not only American
+// drinks (SPEC, "Dataset"). The value is the country of origin.
+const EUROPEAN_COCKTAILS: Readonly<Record<string, string>> = {
+  negroni: 'Italy',
+  americano: 'Italy',
+  'aperol-spritz': 'Italy',
+  garibaldi: 'Italy',
+  hugo: 'Italy', // South Tyrol, and Austria
+  mimosa: 'France',
+  'french-75': 'France',
+  sidecar: 'France',
+  boulevardier: 'France', // Paris
+  'between-the-sheets': 'France', // Paris
+  'corpse-reviver-2': 'United Kingdom', // Savoy Cocktail Book, London
+  'gin-and-tonic': 'United Kingdom',
+  'white-lady': 'United Kingdom',
+  'pimms-cup': 'United Kingdom',
+  bramble: 'United Kingdom',
+  'hanky-panky': 'United Kingdom',
+  vesper: 'United Kingdom',
+  'blood-and-sand': 'United Kingdom', // Scotch whisky, Savoy Cocktail Book (London)
+  'pornstar-martini': 'United Kingdom', // London, 2002
+  'irish-coffee': 'Ireland',
+  'gin-basil-smash': 'Germany',
+  'wine-spritzer': 'Austria', // and Hungary and Central Europe
+  'becherovka-tonic': 'Czech Republic',
+  'tinto-de-verano': 'Spain',
+  sangria: 'Spain',
+};
+
+// Step 14: the ingredients and cocktails the author does not want in the catalogue.
+const REMOVED_INGREDIENT_IDS: readonly string[] = [
+  'cachaca',
+  'creme-de-cassis',
+  'drambuie',
+  'peach-puree', // only Bellini and Rossini used it
+  'coffee-liqueur', // renamed to kahlua
 ];
+const REMOVED_COCKTAIL_IDS: readonly string[] = [
+  'caipirinha', // needed cachaca
+  'kir', // needed creme-de-cassis
+  'kir-royale', // needed creme-de-cassis
+  'rusty-nail', // needed drambuie
+  'bellini',
+  'rossini',
+  'negroni-sbagliato',
+  'kalimotxo',
+];
+// Step 14: the fruit drinks, with egg white where the drink has it, that were added.
+const ADDED_COCKTAIL_IDS: readonly string[] = [
+  'blueberry-whiskey-sour',
+  'clover-club',
+  'pornstar-martini',
+  'new-york-sour',
+  'strawberry-daiquiri',
+  'lemon-drop-martini',
+  'jungle-bird',
+  'sangria',
+];
+// Coffee bitters are only an optional extra of the Espresso Martini (the author's recipe), so the user can
+// mark them, but they never change what can be made. This is the only ingredient that may be optional everywhere.
+const OPTIONAL_ONLY_INGREDIENT_IDS: readonly string[] = ['coffee-bitters'];
 
 const ingredientIds = new Set(ingredients.map((ingredient) => ingredient.id));
 const stapleIds = new Set(ingredients.filter((ingredient) => ingredient.staple).map((ingredient) => ingredient.id));
@@ -80,6 +119,34 @@ describe('ingredients.json', () => {
   it('marks exactly ice and water as staples', () => {
     expect([...stapleIds].sort()).toEqual(['ice', 'water']);
   });
+
+  it('no longer has the ingredients the author removed in step 14', () => {
+    expect(REMOVED_INGREDIENT_IDS.filter((id) => ingredientIds.has(id))).toEqual([]);
+  });
+
+  it('has Kahlua instead of the generic coffee liqueur', () => {
+    const kahlua = ingredients.find((i) => i.id === 'kahlua');
+
+    expect(kahlua).toEqual({ id: 'kahlua', name: 'Kahlúa', category: 'liqueurs' });
+    expect(ingredientIds.has('coffee-liqueur')).toBe(false);
+    // Black Russian, White Russian and Espresso Martini used the coffee liqueur before, and now use Kahlua.
+    const users = cocktails.filter((c) => c.ingredients.some((i) => i.ingredientId === 'kahlua')).map((c) => c.id);
+    expect(users.sort()).toEqual(['black-russian', 'espresso-martini', 'white-russian']);
+  });
+
+  it('has the ingredients of the new fruit drinks, each in the right category', () => {
+    const categoryOf = (id: string) => ingredients.find((i) => i.id === id)?.category;
+
+    expect(categoryOf('egg-white')).toBe('other');
+    expect(categoryOf('vanilla-syrup')).toBe('syrups');
+    expect(categoryOf('coffee-bitters')).toBe('bitters');
+    expect(['blueberry', 'raspberry', 'passion-fruit', 'strawberry'].map(categoryOf)).toEqual([
+      'fruit-and-herbs',
+      'fruit-and-herbs',
+      'fruit-and-herbs',
+      'fruit-and-herbs',
+    ]);
+  });
 });
 
 describe('cocktails.json', () => {
@@ -87,15 +154,30 @@ describe('cocktails.json', () => {
     expect(cocktails.length).toBeGreaterThanOrEqual(30);
   });
 
-  it('contains about 60 cocktails after the extension of step 13', () => {
+  it('contains about 60 cocktails after the changes of steps 13 and 14', () => {
     expect(cocktails.length).toBeGreaterThanOrEqual(58);
+    expect(cocktails.length).toBeLessThanOrEqual(62);
   });
 
   it('contains well-known European cocktails from several countries', () => {
     const ids = new Set(cocktails.map((c) => c.id));
+    const europeanIds = Object.keys(EUROPEAN_COCKTAILS);
 
-    expect(EUROPEAN_COCKTAIL_IDS.filter((id) => !ids.has(id))).toEqual([]);
-    expect(EUROPEAN_COCKTAIL_IDS.length).toBeGreaterThanOrEqual(20);
+    expect(europeanIds.filter((id) => !ids.has(id))).toEqual([]);
+    expect(europeanIds.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(Object.values(EUROPEAN_COCKTAILS)).size).toBeGreaterThanOrEqual(6);
+  });
+
+  it('no longer has the cocktails the author removed in step 14', () => {
+    const ids = new Set(cocktails.map((c) => c.id));
+
+    expect(REMOVED_COCKTAIL_IDS.filter((id) => ids.has(id))).toEqual([]);
+  });
+
+  it('has the fruit drinks added in step 14', () => {
+    const ids = new Set(cocktails.map((c) => c.id));
+
+    expect(ADDED_COCKTAIL_IDS.filter((id) => !ids.has(id))).toEqual([]);
   });
 
   it('has unique names, ignoring case', () => {
@@ -144,11 +226,12 @@ describe('cocktails.json', () => {
     expect(cocktailsWhere(invalid)).toEqual([]);
   });
 
-  it('needs at least one required, non-staple ingredient', () => {
-    // Otherwise the cocktail would always count as "can make", whatever the user has.
-    const hasReal = (c: Cocktail) => c.ingredients.some((item) => !item.optional && !stapleIds.has(item.ingredientId));
+  it('needs at least two required, non-staple ingredients', () => {
+    // With fewer, the cocktail would always count as "can make" or would be "missing one" for almost every
+    // user, and the Discover empty states could not be reached honestly (Pastis had this problem in step 13).
+    const real = (c: Cocktail) => c.ingredients.filter((item) => !item.optional && !stapleIds.has(item.ingredientId)).length;
 
-    expect(cocktailsWhere((c) => !hasReal(c))).toEqual([]);
+    expect(cocktailsWhere((c) => real(c) < 2)).toEqual([]);
   });
 
   it('uses a positive preparation time when one is set', () => {
@@ -164,20 +247,89 @@ describe('cocktails.json', () => {
 
   it('needs every non-staple ingredient as a required ingredient of at least one cocktail', () => {
     // An ingredient that only appears as a garnish could never change what the user can make.
+    // The only exception is the explicit list of ingredients that are optional extras by design.
     const required = new Set(cocktails.flatMap((c) => c.ingredients.filter((item) => !item.optional).map((item) => item.ingredientId)));
+    const neverRequired = ingredients.filter((i) => !i.staple && !required.has(i.id)).map((i) => i.id);
 
-    expect(ingredients.filter((i) => !i.staple && !required.has(i.id)).map((i) => i.id)).toEqual([]);
+    expect(neverRequired).toEqual([...OPTIONAL_ONLY_INGREDIENT_IDS]);
   });
 
-  it('has the official IBA recipe for the Espresso Martini', () => {
-    // https://iba-world.com/iba-cocktail/espresso-martini/ (checked 2026-11-28): 50 ml vodka, 30 ml coffee
-    // liqueur, 10 ml sugar syrup and one strong espresso (a single shot, about 30 ml), shaken with ice.
+  // The author's own recipe (decided in step 14), not the IBA one. The IBA recipe is 50 ml vodka, 30 ml coffee
+  // liqueur, 10 ml sugar syrup and one strong espresso. This test pins the author's variant on purpose: Kahlua
+  // as the coffee liqueur, vanilla syrup instead of the sugar syrup, and optional coffee bitters.
+  describe("the Espresso Martini (the author's variant of the IBA recipe)", () => {
     const espressoMartini = cocktails.find((c) => c.id === 'espresso-martini');
-    const required = Object.fromEntries(
-      (espressoMartini?.ingredients ?? []).filter((i) => !i.optional && i.ingredientId !== 'ice').map((i) => [i.ingredientId, i.amount]),
-    );
 
-    expect(espressoMartini?.method).toBe('shake');
-    expect(required).toEqual({ vodka: 50, 'coffee-liqueur': 30, 'simple-syrup': 10, espresso: 30 });
+    it('is shaken from vodka, Kahlua, vanilla syrup and espresso', () => {
+      const required = Object.fromEntries(
+        (espressoMartini?.ingredients ?? []).filter((i) => !i.optional && i.ingredientId !== 'ice').map((i) => [i.ingredientId, i.amount]),
+      );
+
+      expect(espressoMartini?.method).toBe('shake');
+      expect(required).toEqual({ vodka: 50, kahlua: 30, 'vanilla-syrup': 10, espresso: 30 });
+    });
+
+    it('has two dashes of coffee bitters as an optional ingredient, which matching ignores', () => {
+      const bitters = espressoMartini?.ingredients.find((i) => i.ingredientId === 'coffee-bitters');
+
+      expect(bitters).toEqual({ ingredientId: 'coffee-bitters', amount: 2, unit: 'dash', optional: true });
+    });
+
+    it('does not use the sugar syrup or the generic coffee liqueur any more', () => {
+      const ids = (espressoMartini?.ingredients ?? []).map((i) => i.ingredientId);
+
+      expect(ids).not.toContain('simple-syrup');
+      expect(ids).not.toContain('coffee-liqueur');
+    });
+
+    it('mentions the bitters and the coffee beans in its steps', () => {
+      const steps = (espressoMartini?.instructions ?? []).join(' ').toLowerCase();
+
+      expect(steps).toContain('coffee bitters');
+      expect(steps).toContain('coffee beans');
+    });
+  });
+
+  describe('drinks with egg white', () => {
+    const withEggWhite = cocktails.filter((c) => c.ingredients.some((i) => i.ingredientId === 'egg-white'));
+    const requiredIds = (id: string) =>
+      (cocktails.find((c) => c.id === id)?.ingredients ?? [])
+        .filter((i) => !i.optional && !stapleIds.has(i.ingredientId))
+        .map((i) => i.ingredientId);
+
+    it('uses egg white in the drinks that have it, as a piece', () => {
+      const notPiece = (c: Cocktail) => c.ingredients.find((i) => i.ingredientId === 'egg-white')?.unit !== 'piece';
+
+      expect(withEggWhite.map((c) => c.id).sort()).toEqual(['blueberry-whiskey-sour', 'clover-club', 'new-york-sour']);
+      expect(cocktailsWhere((c) => withEggWhite.includes(c) && notPiece(c))).toEqual([]);
+    });
+
+    it('says in the steps that the egg white is shaken first without ice (dry shake)', () => {
+      const mentionsDryShake = (c: Cocktail) => c.instructions.some((step) => step.toLowerCase().includes('without ice'));
+
+      expect(cocktailsWhere((c) => withEggWhite.includes(c) && !mentionsDryShake(c))).toEqual([]);
+    });
+
+    it('makes the Blueberry Whiskey Sour from whiskey, lemon, simple syrup, blueberries and egg white', () => {
+      expect(requiredIds('blueberry-whiskey-sour').sort()).toEqual(['blueberry', 'egg-white', 'lemon', 'simple-syrup', 'whiskey']);
+    });
+
+    it('makes the Clover Club from gin, raspberries, lemon and egg white', () => {
+      expect(requiredIds('clover-club')).toEqual(expect.arrayContaining(['gin', 'raspberry', 'lemon', 'egg-white']));
+    });
+
+    it('keeps the egg white of the New York Sour optional, as in the IBA recipe (a few drops)', () => {
+      expect(requiredIds('new-york-sour')).not.toContain('egg-white');
+      expect(requiredIds('new-york-sour')).toContain('red-wine');
+    });
+  });
+
+  it('makes the Pornstar Martini with vanilla syrup and passion fruit, and a sparkling wine shot on the side', () => {
+    const pornstar = cocktails.find((c) => c.id === 'pornstar-martini');
+    const required = (pornstar?.ingredients ?? []).filter((i) => !i.optional).map((i) => i.ingredientId);
+    const optional = (pornstar?.ingredients ?? []).filter((i) => i.optional).map((i) => i.ingredientId);
+
+    expect(required).toEqual(expect.arrayContaining(['vodka', 'passion-fruit', 'vanilla-syrup', 'lime']));
+    expect(optional).toEqual(['sparkling-wine']);
   });
 });

@@ -108,4 +108,25 @@ describe('cocktail images', () => {
 
     expect(cocktailsWhere((c) => !complete(c))).toEqual([]);
   });
+
+  it('has no row in either table of DATA_SOURCES.md for a cocktail that is not in the catalogue', () => {
+    // Step 14 removed cocktails, and their rows must go with them.
+    const names = new Set(cocktails.map((c) => c.name));
+    const stale = (heading: string) => tableRows(heading).filter(([name]) => name !== 'Cocktail' && !names.has(name)).map(([name]) => name);
+
+    expect(stale('Recipes and ingredients')).toEqual([]);
+    expect(stale('Cocktail images')).toEqual([]);
+  });
+
+  it("says that the Espresso Martini is the author's variant of the IBA recipe", () => {
+    // Step 14: the recipe follows the author's taste, and the sources file must say how it differs from the IBA.
+    const row = tableRows('Recipes and ingredients').find(([name]) => name === 'Espresso Martini');
+    const source = row?.[2] ?? '';
+
+    expect(source).toContain("author's variant");
+    expect(source).toContain('iba-world.com/iba-cocktail/espresso-martini');
+    expect(source).toContain('Kahlúa');
+    expect(source).toContain('vanilla syrup');
+    expect(source).toContain('coffee bitters');
+  });
 });

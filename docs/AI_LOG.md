@@ -1006,3 +1006,20 @@ No code or data changed.
 - The number of new fruit drinks was not given. The target is about 8 to 10, all well-documented drinks with a photo available on Wikimedia Commons.
 
 **Output:** `DESIGN.md`: step 14 in the implementation order (`open`) and a sentence in the dataset rule of section 5 (a documented variant of a classic is a real drink, and a recipe may follow the author's own taste when `DATA_SOURCES.md` says so). The data work is run through the pipeline as step 14.
+
+---
+
+## 2026-11-29 - Step 14 (catalogue to the author's taste) and the end of the strict pipeline
+
+**Tool:** Claude Code (Claude Sonnet 5.5). Roles: orchestrator, `implementer` (Sonnet) for the data work. The verifier was not run: the author then said that the project is finished from the school point of view, and that the strict implementer/verifier flow is no longer needed.
+
+**Result of step 14:**
+- Removed: cachaça, crème de cassis, Drambuie, peach purée; Caipirinha, Kir, Kir Royale, Rusty Nail, Bellini, Rossini, Negroni Sbagliato, Kalimotxo.
+- `coffee-liqueur` became `kahlua`. New ingredients: egg white, vanilla syrup, coffee bitters, blueberries, raspberries, passion fruit.
+- The Espresso Martini follows the author's variant (vodka, Kahlúa, vanilla syrup, espresso, optional coffee bitters).
+- 8 new cocktails with photos and sources in `docs/DATA_SOURCES.md`: Blueberry Whiskey Sour, Clover Club, Pornstar Martini, New York Sour, Strawberry Daiquiri, Lemon Drop Martini, Jungle Bird, Sangria. 60 cocktails and 55 ingredients in total.
+- Checked by the assistant: tests (270 of 271 pass), build and lint green, and three of the new photos looked at.
+
+**Decisions taken by the assistant (the author gave no answer, and then asked for autonomy):** the Blueberry Whiskey Sour uses a photo of a plain Whiskey Sour with egg white foam (there is no photo of the exact drink on Commons), and the test "every ingredient is required somewhere" has an explicit allow-list with `coffee-bitters` (optional only).
+
+**Known open item:** the 8 image files of the removed cocktails (`caipirinha`, `kir`, `kir-royale`, `rusty-nail`, `rossini`, `bellini`, `negroni-sbagliato`, `kalimotxo`, all `.jpg` in `src/assets/images/cocktails/`) could not be deleted, because the permission system denied `rm` and `git rm`. The test "has no image file that no cocktail uses" fails until the author deletes them.

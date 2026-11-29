@@ -8,10 +8,11 @@ This file records where the data of MixMate comes from.
 
 - The cocktails of the first version come mainly from the official cocktail list of the IBA (International Bartenders Association), plus Gin and Tonic, which is a classic for beginners and not an IBA cocktail.
 - Step 13 added 28 cocktails, most of them European (Italian, French, Spanish, English, Scottish, Irish, German, Austrian, Hungarian and Czech) and not only IBA drinks. A few international classics that fit were added too (Paloma, Fernet con Coca, Mint Julep, Southside, Brandy Alexander, Champagne Cocktail).
+- Step 14 changed the catalogue to the author's taste. Removed: Caipirinha, Kir, Kir Royale, Rusty Nail (they needed cachaça, crème de cassis or Drambuie, which the author does not want), and Bellini, Rossini, Negroni Sbagliato and Kalimotxo. The ingredient "coffee liqueur" became Kahlúa (the coffee liqueur of the Black Russian, White Russian and Espresso Martini), and the Espresso Martini became the author's own variant (see its row). Added: eight fruit drinks. Three of them have egg white (Blueberry Whiskey Sour, Clover Club and, optionally, New York Sour), and the others are Pornstar Martini, Strawberry Daiquiri, Lemon Drop Martini, Jungle Bird and Sangria. A recipe may follow the author's taste when its row says so.
 
 Every recipe is a real, documented drink. The table below gives the origin of each drink (a general indication), the source of its recipe and a status:
 
-- **checked**: the ingredients and amounts were compared with the named page (the IBA page, Wikipedia or the producer) on 2026-11-27. Where a source gives only a ratio (for example 1 : 1), the serving size in ml was chosen here, and the row says so. Where the app differs from the IBA in some amount, the row says so (the amounts of the first 32 cocktails were not changed, except the Espresso Martini, which was corrected to the IBA recipe in step 13).
+- **checked**: the ingredients and amounts were compared with the named page (the IBA page, Wikipedia or the producer) on 2026-11-27. Where a source gives only a ratio (for example 1 : 1), the serving size in ml was chosen here, and the row says so. Where the app differs from the IBA in some amount, the row says so (the amounts of the first 32 cocktails were not changed, except the Espresso Martini, which was corrected to the IBA recipe in step 13 and then changed to the author's variant in step 14).
 - **from memory**: the ingredients are documented, but the amounts were written from the AI's knowledge and were not found on a page. Spot-check these before relying on them (risk R1 in `DESIGN.md`).
 
 Ingredients are kept simple (`SPEC.md`, decided questions): a fresh fruit also covers its juice, varieties of one spirit are one ingredient, and there are no substitutes. So a recipe may say "Scotch whisky is the traditional choice" in its steps while it uses the ingredient `whiskey`.
@@ -47,27 +48,19 @@ Ingredients are kept simple (`SPEC.md`, decided questions): a fresh fruit also c
 | Boulevardier | France | [IBA](https://iba-world.com/iba-cocktail/boulevardier/) | checked |
 | Piña Colada | Puerto Rico | [IBA](https://iba-world.com/iba-cocktail/pina-colada/); differs: IBA 50 ml pineapple juice | checked |
 | Long Island Iced Tea | USA | [IBA](https://iba-world.com/iba-cocktail/long-island-iced-tea/) | checked |
-| Caipirinha | Brazil | [IBA](https://iba-world.com/iba-cocktail/caipirinha/); differs: IBA 60 ml cachaça | checked |
 | Gin and Tonic | United Kingdom | Classic highball, not an IBA cocktail | from memory |
-| Espresso Martini | England | [IBA](https://iba-world.com/iba-cocktail/espresso-martini/) (checked 2026-11-28; 50 ml vodka, 30 ml coffee liqueur, 10 ml sugar syrup, one strong espresso, taken as 30 ml) | checked |
-| Bellini | Italy | [IBA](https://iba-world.com/iba-cocktail/bellini/) | checked |
-| Rossini | Italy | Variant of the Bellini with strawberry puree ([IBA](https://iba-world.com/iba-cocktail/bellini/) note, [Wikipedia](https://en.wikipedia.org/wiki/Rossini_(cocktail))); amounts follow the Bellini | from memory |
-| Negroni Sbagliato | Italy | [Wikipedia: Negroni](https://en.wikipedia.org/wiki/Negroni) (sparkling wine instead of gin); the amounts are not given there | from memory |
+| Espresso Martini | England | The author's variant of the [IBA](https://iba-world.com/iba-cocktail/espresso-martini/) Espresso Martini (IBA, checked 2026-11-28: 50 ml vodka, 30 ml coffee liqueur, 10 ml sugar syrup, one strong espresso). Changed in step 14 to the author's taste: the coffee liqueur is Kahlúa (still 30 ml), 10 ml vanilla syrup replaces the sugar syrup, and two dashes of coffee bitters are added as an optional extra. Vodka (50 ml) and espresso (taken as 30 ml) are the IBA amounts | checked |
 | Garibaldi | Italy | [IBA](https://iba-world.com/iba-cocktail/garibaldi/) | checked |
 | Hugo | South Tyrol (Italy) / Austria | [de.wikipedia](https://de.wikipedia.org/wiki/Hugo_(Cocktail)) (original of Roland Gruber: 15 cl prosecco, 2 cl syrup, mint, soda), [Wikipedia](https://en.wikipedia.org/wiki/Hugo_(cocktail)) | checked |
-| Kir | France | [IBA](https://iba-world.com/iba-cocktail/kir/) | checked |
-| Kir Royale | France | [IBA](https://iba-world.com/iba-cocktail/kir/) (note: champagne instead of white wine), [Wikipedia](https://en.wikipedia.org/wiki/Kir_royal) | checked |
 | Between the Sheets | France (Paris) | [IBA](https://iba-world.com/iba-cocktail/between-the-sheets/) | checked |
 | Champagne Cocktail | USA / England | [IBA](https://iba-world.com/iba-cocktail/champagne-cocktail/) (without the optional Grand Marnier) | checked |
 | Corpse Reviver No. 2 | England (London, Savoy Cocktail Book) | [IBA](https://iba-world.com/iba-cocktail/corpse-reviver-2/) | checked |
 | Tinto de Verano | Spain | [Wikipedia](https://en.wikipedia.org/wiki/Tinto_de_verano) (1 part red wine, 1 part lemon soda); the 100 ml serving is chosen here | checked |
-| Kalimotxo | Spain (Basque Country) | [Wikipedia](https://en.wikipedia.org/wiki/Kalimotxo) (equal parts red wine and cola); the 100 ml serving is chosen here | checked |
 | Pimm's Cup | England | [Wikipedia](https://en.wikipedia.org/wiki/Pimm's) (Pimm's No. 1 with lemonade and fruit, mint and cucumber); the amounts are from memory | from memory |
 | Bramble | England (London) | [IBA](https://iba-world.com/iba-cocktail/bramble/) | checked |
 | Hanky Panky | England (London) | [IBA](https://iba-world.com/iba-cocktail/hanky-panky/) | checked |
 | Vesper | England (Casino Royale) | [IBA](https://iba-world.com/iba-cocktail/vesper/) | checked |
 | Blood and Sand | Scotland / England (Savoy Cocktail Book, London) | [Wikipedia](https://en.wikipedia.org/wiki/Blood_and_Sand_(cocktail)) (Scotch, cherry liqueur, sweet vermouth, orange juice); equal parts from memory | from memory |
-| Rusty Nail | Scotland | [IBA](https://iba-world.com/iba-cocktail/rusty-nail/) | checked |
 | Rob Roy | USA (New York), a Scotch whisky drink | [Wikipedia](https://en.wikipedia.org/wiki/Rob_Roy_(cocktail)) (Scotch, sweet vermouth, a dash of Angostura); the amounts are from memory | from memory |
 | Irish Coffee | Ireland | [IBA](https://iba-world.com/iba-cocktail/irish-coffee/) | checked |
 | Gin Basil Smash | Germany (Hamburg) | [IBA](https://iba-world.com/iba-cocktail/gin-basil-smash/) | checked |
@@ -78,12 +71,20 @@ Ingredients are kept simple (`SPEC.md`, decided questions): a fresh fruit also c
 | Mint Julep | USA | [IBA](https://iba-world.com/iba-cocktail/mint-julep/) | checked |
 | Southside | USA | [IBA](https://iba-world.com/iba-cocktail/south-side/) (without the optional egg white) | checked |
 | Brandy Alexander | USA / England | [IBA](https://iba-world.com/iba-cocktail/alexander/) (the IBA lists it as Alexander) | checked |
+| Blueberry Whiskey Sour | USA | Variant of the [Whiskey Sour](https://en.wikipedia.org/wiki/Whiskey_sour) with egg white (Wikipedia: "sometimes an egg white is included, which is sometimes called a Boston sour"). Muddling blueberries with the syrup is a widely published variant, but no page with exact amounts could be fetched, so the amounts (45 ml whiskey, 25 ml lemon juice, 15 ml simple syrup, 8 blueberries, 1 egg white) are the Whiskey Sour's with blueberries and egg white added | from memory |
+| Clover Club | USA (Philadelphia) | [IBA](https://iba-world.com/iba-cocktail/clover-club/) (checked 2026-11-29: 45 ml gin, 15 ml raspberry syrup, 15 ml lemon juice, a few drops of egg white); differs: fresh raspberries and 15 ml simple syrup instead of the raspberry syrup, and one egg white instead of a few drops | checked |
+| Pornstar Martini | United Kingdom (London, 2002) | [IBA](https://iba-world.com/iba-cocktail/porn-star-martini/) (checked 2026-11-29: 50 ml vanilla vodka, 20 ml passion fruit liqueur, 50 ml passion fruit puree, 2 bar spoons vanilla sugar, 50 ml champagne on the side), [Wikipedia](https://en.wikipedia.org/wiki/Porn_star_martini); differs: plain vodka, no passion fruit liqueur, 15 ml vanilla syrup instead of the vanilla sugar, 15 ml lime juice added (as in many published recipes), and the sparkling wine on the side is optional | checked |
+| New York Sour | USA | [IBA](https://iba-world.com/iba-cocktail/new-york-sour/) (checked 2026-11-29: 60 ml rye whiskey or bourbon, 22.5 ml simple syrup, 30 ml lemon juice, a few drops of egg white, 15 ml red wine floated on top); differs: the egg white is optional here | checked |
+| Strawberry Daiquiri | Cuba / USA (a variant of the Daiquiri) | [Wikipedia: Daiquiri](https://en.wikipedia.org/wiki/Daiquiri) ("a blender drink of puréed whole strawberries, rum, cane sugar and lime juice"); the amounts are the Daiquiri's 45 ml rum, 25 ml lime juice and 15 ml syrup with 6 strawberries, from memory | from memory |
+| Lemon Drop Martini | USA (San Francisco) | [IBA](https://iba-world.com/iba-cocktail/lemon-drop-martini/) (checked 2026-11-29: 30 ml vodka, 20 ml triple sec, 15 ml lemon juice), [Wikipedia](https://en.wikipedia.org/wiki/Lemon_drop_(cocktail)) | checked |
+| Jungle Bird | Malaysia (Kuala Lumpur, 1973) | [IBA](https://iba-world.com/iba-cocktail/jungle-bird/) (checked 2026-11-29: 45 ml blackstrap rum, 22.5 ml Campari, 45 ml pineapple juice, 15 ml lime juice, 15 ml demerara sugar syrup); differs: any rum and simple syrup | checked |
+| Sangria | Spain / Portugal | [Wikipedia](https://en.wikipedia.org/wiki/Sangria) (a punch of red wine and chopped fruit, often with spirits); the single serving (150 ml wine, 20 ml brandy, 30 ml orange juice, 10 ml syrup) is chosen here, from memory | from memory |
 
 ## Cocktail images
 
 The images in `src/assets/images/cocktails/` were downloaded from Wikipedia / Wikimedia Commons: the lead image of the English Wikipedia article of each cocktail, or another Commons photo of that drink where the lead image was unsuitable (a person's face, a bottle or a can instead of a glass, or too much text). The table lists the Commons file page of every image, its author and its licence.
 
-The images of step 13 were resized to 600 px width and saved as JPEG, with three exceptions: `rossini.jpg` was cropped (a book was cut off) and is 528x1280 px, `kalimotxo.jpg` is 303x400 px because the source photo is small and was not enlarged, and the photo of Blood and Sand was also cropped (a napkin with text was cut off).
+The images of steps 13 and 14 were resized to 600 px width and saved as JPEG, with one exception from step 13: the photo of Blood and Sand was cropped (a napkin with text was cut off). The images of the drinks removed in step 14 were deleted together with their rows. Of the step 14 images, only `pornstar-martini.jpg` was re-encoded (the 600 px version of the Commons file was 509 KB, which is over the 500 KB limit); the others are the 600 px versions that Commons generates. The photo of the Blueberry Whiskey Sour shows a plain whiskey sour with egg white foam, because Commons has no free photo of the blueberry variant (the drink in the glass is yellow, without the purple colour of the blueberries).
 
 The project is a school project and the app is not published, so the licences were not checked beyond recording them (see SPEC.md, "Out of scope"). Before publishing the app, the attribution that CC BY and CC BY-SA require must be shown in the app, and the images must be re-checked.
 
@@ -118,27 +119,19 @@ The project is a school project and the app is not published, so the licences we
 | Boulevardier | `boulevardier.jpg` | [VTR_Happy_Hour_-_Boulevardier.jpg](https://commons.wikimedia.org/wiki/File:VTR_Happy_Hour_-_Boulevardier.jpg) | Edsel Little | CC BY-SA 2.0 |
 | Piña Colada | `pina-colada.jpg` | [Piña_Colada.jpg](https://commons.wikimedia.org/wiki/File:Pi%C3%B1a_Colada.jpg) | User Barmix on de.wikipedia | Public domain |
 | Long Island Iced Tea | `long-island-iced-tea.jpg` | [Long Island Iced Tea with Lemon and Straw.jpg](https://commons.wikimedia.org/wiki/File:Long_Island_Iced_Tea_with_Lemon_and_Straw.jpg) | Alisdair McDiarmid from Glasgow, United… | CC BY 2.0 |
-| Caipirinha | `caipirinha.jpg` | [Caipirinha_with_lime.jpg](https://commons.wikimedia.org/wiki/File:Caipirinha_with_lime.jpg) | rawpixel.com | CC0 |
 | Gin and Tonic | `gin-and-tonic.jpg` | [Gin_and_Tonic_with_ingredients.jpg](https://commons.wikimedia.org/wiki/File:Gin_and_Tonic_with_ingredients.jpg) | NotFromUtrecht | CC BY-SA 3.0 |
 | Espresso Martini | `espresso-martini.jpg` | [Bistrot_Bruno_Loubet,_Clerkenwell,_London_(4…](https://commons.wikimedia.org/wiki/File:Bistrot_Bruno_Loubet,_Clerkenwell,_London_(4574785649).jpg) | Ewan Munro from London, UK | CC BY-SA 2.0 |
-| Bellini | `bellini.jpg` | [Bellini_Cipriani,_Macaroni_Grill,_Dunwoody_GA.jpg](https://commons.wikimedia.org/wiki/File:Bellini_Cipriani,_Macaroni_Grill,_Dunwoody_GA.jpg) | John Phelan | CC BY-SA 3.0 |
-| Rossini | `rossini.jpg` | [Un_Rossini,_grazie_(467053126).jpg](https://commons.wikimedia.org/wiki/File:Un_Rossini,_grazie_(467053126).jpg) | Luca Conti from Senigallia, Italy | CC BY 2.0 |
-| Negroni Sbagliato | `negroni-sbagliato.jpg` | [Negroni_sbagliato.jpg](https://commons.wikimedia.org/wiki/File:Negroni_sbagliato.jpg) | Wine Dharma | CC BY 2.0 |
 | Garibaldi | `garibaldi.jpg` | [Garibaldi_cocktail_bright.jpg](https://commons.wikimedia.org/wiki/File:Garibaldi_cocktail_bright.jpg) | User:BanjoZebra | CC BY 4.0 |
 | Hugo | `hugo.jpg` | [15-09-26-RalfR-WLC-0059.jpg](https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0059.jpg) | Ralf Roletschek | CC BY-SA 3.0 |
-| Kir | `kir.jpg` | [Kir_cocktail.jpg](https://commons.wikimedia.org/wiki/File:Kir_cocktail.jpg) | Stuart Webster from Southampton, England | CC BY 2.0 |
-| Kir Royale | `kir-royale.jpg` | [15-09-26-RalfR-WLC-0299.jpg](https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0299.jpg) | Ralf Roletschek | CC BY-SA 3.0 |
 | Between the Sheets | `between-the-sheets.jpg` | [Between_The_Sheets_Cocktail.jpg](https://commons.wikimedia.org/wiki/File:Between_The_Sheets_Cocktail.jpg) | Zach | CC BY-SA 4.0 |
 | Champagne Cocktail | `champagne-cocktail.jpg` | [Champagne_cocktail_-_Portal,_Clerkenwell,_London_(4356768748)_(cropped).jpg](https://commons.wikimedia.org/wiki/File:Champagne_cocktail_-_Portal,_Clerkenwell,_London_(4356768748)_(cropped).jpg) | Ewan Munro from London, UK | CC BY-SA 2.0 |
 | Corpse Reviver No. 2 | `corpse-reviver-2.jpg` | [Corpse_Reviver_No._2.jpg](https://commons.wikimedia.org/wiki/File:Corpse_Reviver_No._2.jpg) | Farther Along | CC BY 2.0 |
 | Tinto de Verano | `tinto-de-verano.jpg` | [Tinto_de_Verano_2.jpg](https://commons.wikimedia.org/wiki/File:Tinto_de_Verano_2.jpg) | Xemenendura | CC BY-SA 4.0 |
-| Kalimotxo | `kalimotxo.jpg` | [Mini_de_Kalimotxo.jpg](https://commons.wikimedia.org/wiki/File:Mini_de_Kalimotxo.jpg) | Tripy | CC BY-SA 4.0 |
 | Pimm's Cup | `pimms-cup.jpg` | [Pimm's_Cup.jpg](https://commons.wikimedia.org/wiki/File:Pimm%27s_Cup.jpg) | whitneyinchicago | CC BY 2.0 |
 | Bramble | `bramble.jpg` | [Bramble_Cocktail1.jpg](https://commons.wikimedia.org/wiki/File:Bramble_Cocktail1.jpg) | Erich Wagner (www.eventografie.de) | CC BY-SA 4.0 |
 | Hanky Panky | `hanky-panky.jpg` | [Hanky_Panky_cocktail.jpg](https://commons.wikimedia.org/wiki/File:Hanky_Panky_cocktail.jpg) | Tim Sackton from Somerville, MA | CC BY-SA 2.0 |
 | Vesper | `vesper.jpg` | [Vesper_Cocktail.jpg](https://commons.wikimedia.org/wiki/File:Vesper_Cocktail.jpg) | TabascoMan77 (talk) | CC BY-SA 3.0 |
 | Blood and Sand | `blood-and-sand.jpg` | [VTR_-_Blood_and_Sand.jpg](https://commons.wikimedia.org/wiki/File:VTR_-_Blood_and_Sand.jpg) | Edsel Little | CC BY-SA 2.0 |
-| Rusty Nail | `rusty-nail.jpg` | [Rusty_Nail_a_cocktail_by_@tokenchick13_(16503594826).jpg](https://commons.wikimedia.org/wiki/File:Rusty_Nail_a_cocktail_by_@tokenchick13_(16503594826).jpg) | Brian Child | CC BY-SA 2.0 |
 | Rob Roy | `rob-roy.jpg` | [15-09-26-RalfR-WLC-0266.jpg](https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0266.jpg) | Ralf Roletschek | CC BY-SA 3.0 |
 | Irish Coffee | `irish-coffee.jpg` | [Irish_coffee_glass.jpg](https://commons.wikimedia.org/wiki/File:Irish_coffee_glass.jpg) | jules / stone soup | CC BY 2.0 |
 | Gin Basil Smash | `gin-basil-smash.jpg` | [Gin_Basil_Smash.jpg](https://commons.wikimedia.org/wiki/File:Gin_Basil_Smash.jpg) | Erich Wagner (www.eventografie.de) | CC BY-SA 4.0 |
@@ -149,3 +142,11 @@ The project is a school project and the app is not published, so the licences we
 | Mint Julep | `mint-julep.jpg` | [Mint_Julep_im_Silberbecher.jpg](https://commons.wikimedia.org/wiki/File:Mint_Julep_im_Silberbecher.jpg) | Cocktailmarler | CC BY-SA 3.0 |
 | Southside | `southside.jpg` | [The_Southside_-_kind_of_a_gin_mojito.jpg](https://commons.wikimedia.org/wiki/File:The_Southside_-_kind_of_a_gin_mojito.jpg) | davidgiesberg | CC BY 2.0 |
 | Brandy Alexander | `brandy-alexander.jpg` | [Brandy_alexander.jpg](https://commons.wikimedia.org/wiki/File:Brandy_alexander.jpg) | Jason Lam | CC BY 2.0 |
+| Blueberry Whiskey Sour | `blueberry-whiskey-sour.jpg` | [Whiskey_Sour_Served_Up.jpg](https://commons.wikimedia.org/wiki/File:Whiskey_Sour_Served_Up.jpg) | Will Shenton | CC BY-SA 3.0 |
+| Clover Club | `clover-club.jpg` | [15-09-26-RalfR-WLC-0120.jpg](https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0120.jpg) | Ralf Roletschek | CC BY-SA 3.0 |
+| Pornstar Martini | `pornstar-martini.jpg` | [Pornstar_martini_cocktail_-_own_work.jpg](https://commons.wikimedia.org/wiki/File:Pornstar_martini_cocktail_-_own_work.jpg) | DobbAY | CC BY-SA 4.0 |
+| New York Sour | `new-york-sour.jpg` | [New_York_Sour_01.jpg](https://commons.wikimedia.org/wiki/File:New_York_Sour_01.jpg) | Arnaud 25 | CC BY-SA 4.0 |
+| Strawberry Daiquiri | `strawberry-daiquiri.jpg` | [Strawberry_Daiquiri.jpg](https://commons.wikimedia.org/wiki/File:Strawberry_Daiquiri.jpg) | Sirkopl | CC BY-SA 3.0 |
+| Lemon Drop Martini | `lemon-drop-martini.jpg` | [Lemon_Drop_cocktail_2.jpg](https://commons.wikimedia.org/wiki/File:Lemon_Drop_cocktail_2.jpg) | Scott Veg | CC BY 2.0 |
+| Jungle Bird | `jungle-bird.jpg` | [Jungle_Bird.jpg](https://commons.wikimedia.org/wiki/File:Jungle_Bird.jpg) | Atlantis Tiki Bar | CC BY-SA 4.0 |
+| Sangria | `sangria.jpg` | [Red_Wine_Sangria_with_lemon,_lime,_apple,_and_ora…](https://commons.wikimedia.org/wiki/File:Red_Wine_Sangria_with_lemon,_lime,_apple,_and_orange_served_in_a_glass_-_Evan_Swigart.jpg) | Evan Swigart from Chicago, USA | CC BY 2.0 |
