@@ -1095,5 +1095,106 @@
       "Add a few orange slices and, if you like, a lemon slice or pieces of apple.",
       "Let it rest for a few minutes, so that the fruit gives its flavour to the drink."
     ]
+  },
+  {
+    "id": "virgin-mojito",
+    "name": "Virgin Mojito",
+    "image": "assets/images/cocktails/virgin-mojito.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "lime", "amount": 30, "unit": "ml" },
+      { "ingredientId": "mint", "amount": 6, "unit": "leaf" },
+      { "ingredientId": "sugar", "amount": 2, "unit": "tsp" },
+      { "ingredientId": "soda-water", "unit": "top up" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Put the mint leaves, sugar and lime juice in a tall glass and muddle gently.",
+      "Fill the glass with ice.",
+      "Top up with soda water.",
+      "Stir gently and garnish with a mint sprig."
+    ]
+  },
+  {
+    "id": "shirley-temple",
+    "name": "Shirley Temple",
+    "image": "assets/images/cocktails/shirley-temple.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "ginger-ale", "amount": 150, "unit": "ml" },
+      { "ingredientId": "grenadine", "amount": 10, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Fill a tall glass with ice.",
+      "Pour in the ginger ale.",
+      "Add the grenadine and stir gently.",
+      "Garnish with a maraschino cherry."
+    ]
+  },
+  {
+    "id": "roy-rogers",
+    "name": "Roy Rogers",
+    "image": "assets/images/cocktails/roy-rogers.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "cola", "amount": 150, "unit": "ml" },
+      { "ingredientId": "grenadine", "amount": 10, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Fill a tall glass with ice.",
+      "Pour in the cola.",
+      "Add the grenadine and stir gently.",
+      "Garnish with a maraschino cherry."
+    ]
+  },
+  {
+    "id": "arnold-palmer",
+    "name": "Arnold Palmer",
+    "image": "assets/images/cocktails/arnold-palmer.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "iced-tea", "amount": 100, "unit": "ml" },
+      { "ingredientId": "lemonade", "amount": 100, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Fill a tall glass with ice.",
+      "Pour in the iced tea and the lemonade, half and half.",
+      "Stir gently."
+    ]
+  },
+  {
+    "id": "virgin-colada",
+    "name": "Virgin Colada",
+    "image": "assets/images/cocktails/virgin-colada.jpg",
+    "method": "blend",
+    "ingredients": [
+      { "ingredientId": "pineapple-juice", "amount": 100, "unit": "ml" },
+      { "ingredientId": "coconut-cream", "amount": 30, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Put all ingredients and a cup of crushed ice in a blender.",
+      "Blend until smooth.",
+      "Pour into a tall glass."
+    ]
+  },
+  {
+    "id": "diabolo-menthe",
+    "name": "Diabolo Menthe",
+    "image": "assets/images/cocktails/diabolo-menthe.jpg",
+    "method": "build",
+    "ingredients": [
+      { "ingredientId": "mint-syrup", "amount": 20, "unit": "ml" },
+      { "ingredientId": "lemonade", "amount": 150, "unit": "ml" },
+      { "ingredientId": "ice", "unit": "as needed" }
+    ],
+    "instructions": [
+      "Pour the mint syrup into a glass.",
+      "Add ice and top up with the lemonade.",
+      "Stir gently."
+    ]
   }
 ]

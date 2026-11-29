@@ -82,6 +82,21 @@ const ADDED_COCKTAIL_IDS: readonly string[] = [
   'jungle-bird',
   'sangria',
 ];
+// The non-alcoholic drinks (mocktails) that were added so that the app can offer a "no alcohol" filter.
+const MOCKTAIL_IDS: readonly string[] = [
+  'virgin-mojito',
+  'shirley-temple',
+  'roy-rogers',
+  'arnold-palmer',
+  'virgin-colada',
+  'diabolo-menthe',
+];
+// Ingredients that were added for the mocktails, with the category each belongs to.
+const MOCKTAIL_INGREDIENT_CATEGORIES: Readonly<Record<string, IngredientCategory>> = {
+  'ginger-ale': 'mixers',
+  'iced-tea': 'mixers',
+  'mint-syrup': 'syrups',
+};
 // Coffee bitters are only an optional extra of the Espresso Martini (the author's recipe), so the user can
 // mark them, but they never change what can be made. This is the only ingredient that may be optional everywhere.
 const OPTIONAL_ONLY_INGREDIENT_IDS: readonly string[] = ['coffee-bitters'];
@@ -168,9 +183,9 @@ describe('cocktails.json', () => {
     expect(cocktails.length).toBeGreaterThanOrEqual(30);
   });
 
-  it('contains about 60 cocktails after the changes of steps 13 and 14', () => {
-    expect(cocktails.length).toBeGreaterThanOrEqual(58);
-    expect(cocktails.length).toBeLessThanOrEqual(62);
+  it('contains about 66 cocktails after the changes of steps 13 and 14 and the six mocktails', () => {
+    expect(cocktails.length).toBeGreaterThanOrEqual(64);
+    expect(cocktails.length).toBeLessThanOrEqual(68);
   });
 
   it('contains well-known European cocktails from several countries', () => {
@@ -192,6 +207,61 @@ describe('cocktails.json', () => {
     const ids = new Set(cocktails.map((c) => c.id));
 
     expect(ADDED_COCKTAIL_IDS.filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  describe('non-alcoholic drinks (mocktails)', () => {
+    // A cocktail is alcohol-free when none of its ingredients, optional ones included, has an alcohol by volume.
+    const hasAbv = (id: string) => ingredients.find((i) => i.id === id)?.abv !== undefined;
+    const alcoholFree = cocktails.filter((c) => !c.ingredients.some((item) => hasAbv(item.ingredientId)));
+
+    it('has at least 5 cocktails without an alcoholic ingredient, for the "no alcohol" filter', () => {
+      expect(alcoholFree.length).toBeGreaterThanOrEqual(5);
+    });
+
+    it('has the six mocktails, and none of them has an ingredient with an abv', () => {
+      const ids = new Set(cocktails.map((c) => c.id));
+      const free = new Set(alcoholFree.map((c) => c.id));
+
+      expect(MOCKTAIL_IDS.filter((id) => !ids.has(id))).toEqual([]);
+      expect(MOCKTAIL_IDS.filter((id) => !free.has(id))).toEqual([]);
+    });
+
+    it('gives no abv to the ingredients that are not alcoholic by nature', () => {
+      const wrong = ingredients
+        .filter((i) => ['juices', 'syrups', 'mixers', 'fruit-and-herbs'].includes(i.category) && i.abv !== undefined)
+        .map((i) => i.id);
+
+      expect(wrong).toEqual([]);
+    });
+
+    it('has the new mocktail ingredients in the right category, without an abv', () => {
+      for (const [id, category] of Object.entries(MOCKTAIL_INGREDIENT_CATEGORIES)) {
+        expect(ingredients.find((i) => i.id === id), id).toEqual(expect.objectContaining({ id, category }));
+        expect(hasAbv(id), id).toBe(false);
+      }
+    });
+
+    it('makes each mocktail from the required ingredients of its documented recipe', () => {
+      const requiredIds = (id: string) =>
+        (cocktails.find((c) => c.id === id)?.ingredients ?? [])
+          .filter((i) => !i.optional && !stapleIds.has(i.ingredientId))
+          .map((i) => i.ingredientId)
+          .sort();
+
+      expect(requiredIds('shirley-temple')).toEqual(['ginger-ale', 'grenadine']);
+      expect(requiredIds('roy-rogers')).toEqual(['cola', 'grenadine']);
+      expect(requiredIds('arnold-palmer')).toEqual(['iced-tea', 'lemonade']);
+      expect(requiredIds('virgin-mojito')).toEqual(['lime', 'mint', 'soda-water', 'sugar']);
+      expect(requiredIds('virgin-colada')).toEqual(['coconut-cream', 'pineapple-juice']);
+      expect(requiredIds('diabolo-menthe')).toEqual(['lemonade', 'mint-syrup']);
+    });
+
+    it('blends the Virgin Colada and builds the other mocktails in the glass', () => {
+      const method = (id: string) => cocktails.find((c) => c.id === id)?.method;
+
+      expect(method('virgin-colada')).toBe('blend');
+      expect(MOCKTAIL_IDS.filter((id) => id !== 'virgin-colada').map(method)).toEqual(Array(5).fill('build'));
+    });
   });
 
   it('has unique names, ignoring case', () => {
