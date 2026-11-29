@@ -1,15 +1,47 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>Discover</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/settings" aria-label="Settings" data-testid="settings-link" class="icon-button">
+        <ion-icon slot="icon-only" name="settings-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   @if (loaded()) {
+    @if (ofTheDay(); as drink) {
+      <section data-testid="of-the-day">
+        <h2 class="section-title">Cocktail of the day</h2>
+        <app-cocktail-card [cocktail]="drink" [canMake]="ofTheDayCanMake()" />
+        <div class="actions ion-padding-horizontal">
+          <ion-button class="surprise" data-testid="surprise" expand="block" size="large" fill="outline" (click)="surprise()">
+            <ion-icon slot="start" name="dice" aria-hidden="true"></ion-icon>
+            Surprise me
+          </ion-button>
+        </div>
+      </section>
+    }
+
     @if (!hasIngredients()) {
       <div class="empty ion-padding" data-testid="no-ingredients">
         <p>Select the ingredients you have at home to see which cocktails you can make.</p>
         <ion-button routerLink="/tabs/ingredients" size="large">Select ingredients</ion-button>
+        <p class="quick-start-title">Or start with a ready-made bar:</p>
+        @for (preset of presets; track preset.id) {
+          <ion-button
+            class="preset"
+            [attr.data-testid]="'preset-' + preset.id"
+            expand="block"
+            size="large"
+            fill="outline"
+            (click)="useBar(preset)"
+          >
+            {{ preset.name }}
+          </ion-button>
+          <p class="preset-description">{{ preset.description }}</p>
+        }
       </div>
     } @else {
       @if (canMake().length > 0) {
@@ -28,6 +60,55 @@
           }
         </p>
         <ng-container *ngTemplateOutlet="missingOneSection" />
+      }
+
+      @if (suggestions().length > 0) {
+        <section data-testid="buy-next">
+          <h2 class="section-title">Buy next</h2>
+          <p class="hint ion-padding-horizontal">Each ingredient lets you make more cocktails.</p>
+          @for (item of suggestions(); track item.ingredientId) {
+            <div class="suggestion" [attr.data-testid]="'suggestion-' + item.ingredientId">
+              <div class="suggestion-text">
+                <strong class="suggestion-name">{{ item.name }}</strong>
+                <span class="suggestion-count">
+                  {{ item.count === 1 ? 'unlocks 1 cocktail' : 'unlocks ' + item.count + ' cocktails' }}
+                </span>
+                <span class="suggestion-examples">{{ item.examples }}</span>
+              </div>
+              <div class="suggestion-buttons">
+                <ion-button
+                  size="default"
+                  class="action"
+                  [attr.data-testid]="'have-' + item.ingredientId"
+                  [attr.aria-label]="'I have ' + item.name"
+                  (click)="haveIt(item.ingredientId)"
+                >
+                  <ion-icon slot="start" name="checkmark" aria-hidden="true"></ion-icon>
+                  I have it
+                </ion-button>
+                <ion-button
+                  size="default"
+                  class="action"
+                  fill="outline"
+                  [attr.data-testid]="'cart-' + item.ingredientId"
+                  [attr.aria-pressed]="shoppingIds().has(item.ingredientId)"
+                  [attr.aria-label]="
+                    shoppingIds().has(item.ingredientId)
+                      ? 'Remove ' + item.name + ' from the shopping list'
+                      : 'Add ' + item.name + ' to the shopping list'
+                  "
+                  (click)="toggleShopping(item.ingredientId)"
+                >
+                  <ion-icon
+                    slot="icon-only"
+                    [name]="shoppingIds().has(item.ingredientId) ? 'cart' : 'cart-outline'"
+                    aria-hidden="true"
+                  ></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+          }
+        </section>
       }
     }
   }

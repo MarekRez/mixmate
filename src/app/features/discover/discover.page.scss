@@ -8,3 +8,65 @@
   text-align: center;
   color: var(--ion-color-medium-shade);
 }
+
+.actions {
+  margin-bottom: 8px;
+}
+
+.quick-start-title {
+  margin-top: 24px;
+}
+
+.preset-description {
+  margin: 4px 0 16px;
+  font-size: 0.875rem;
+}
+
+.hint {
+  margin: 0 0 8px;
+  color: var(--ion-color-medium-shade);
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ion-border-color, rgba(0, 0, 0, 0.12));
+}
+
+.suggestion-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.suggestion-name {
+  font-size: 1.0625rem;
+}
+
+.suggestion-count {
+  font-weight: 600;
+  color: var(--ion-color-primary-shade);
+}
+
+.suggestion-examples {
+  font-size: 0.875rem;
+  color: var(--ion-color-medium-shade);
+}
+
+.suggestion-buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+// Buttons of the default size are 36 px high. The touch target rule asks for 48 px (DESIGN.md, section 14).
+.action,
+.icon-button {
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+}
