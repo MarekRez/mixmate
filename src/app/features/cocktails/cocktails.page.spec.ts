@@ -201,7 +201,14 @@ describe('CocktailsPage', () => {
 
       await type('negroni');
 
-      expect(count()).toBe(`${cards().length} cocktails`);
+      expect(count()).toBe(`${cards().length} ${cards().length === 1 ? 'cocktail' : 'cocktails'}`);
+    });
+
+    it('says "1 cocktail" in the singular', async () => {
+      await type('negroni sbagliato');
+      await type('virgin colada');
+
+      expect(count()).toBe('1 cocktail');
     });
 
     it('finds cocktails by the name of an ingredient', async () => {

@@ -1,4 +1,5 @@
 import { Settings } from '../models/settings';
+import { CustomRecipesData } from './custom-recipes.service';
 import { UserBackupData } from '../models/user-state';
 
 /** The content of a backup file. The ids and values are checked again when it is restored. */
@@ -6,14 +7,25 @@ export interface BackupFile {
   app: 'mixmate';
   version: 1;
   exportedAt: string;
-  data: UserBackupData & { settings: Settings };
+  /** The recipes of the user are missing in backups made before they existed. */
+  data: UserBackupData & { settings: Settings } & Partial<CustomRecipesData>;
 }
 
 export type ParsedBackup = { ok: true; data: Record<string, unknown> } | { ok: false; error: string };
 
 /** Builds the text of a backup file. */
-export function buildBackup(data: UserBackupData, settings: Settings, now = new Date()): string {
-  const file: BackupFile = { app: 'mixmate', version: 1, exportedAt: now.toISOString(), data: { ...data, settings } };
+export function buildBackup(
+  data: UserBackupData,
+  settings: Settings,
+  now = new Date(),
+  recipes?: CustomRecipesData,
+): string {
+  const file: BackupFile = {
+    app: 'mixmate',
+    version: 1,
+    exportedAt: now.toISOString(),
+    data: { ...data, settings, ...recipes },
+  };
   return JSON.stringify(file, null, 2);
 }
 

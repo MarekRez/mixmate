@@ -1,6 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonBackButton,
   IonButton,
@@ -23,6 +23,8 @@ import {
   checkmarkCircle,
   heart,
   heartOutline,
+  createOutline,
+  trashOutline,
   remove,
   shareOutline,
   timerOutline,
@@ -31,6 +33,7 @@ import { CameraPermissionDeniedError, CameraService } from '../../core/services/
 import { estimateStrength, similarCocktails } from '../../core/services/cocktail-insights';
 import { CocktailMatcherService } from '../../core/services/cocktail-matcher.service';
 import { CocktailService } from '../../core/services/cocktail.service';
+import { CustomRecipesService } from '../../core/services/custom-recipes.service';
 import { IngredientService } from '../../core/services/ingredient.service';
 import { timerDuration } from '../../core/services/preparation-timer';
 import { PreparationTimerService } from '../../core/services/preparation-timer.service';
@@ -82,6 +85,8 @@ export class CocktailDetailPage {
   private readonly camera = inject(CameraService);
   private readonly share = inject(ShareService);
   private readonly settings = inject(SettingsService);
+  private readonly recipes = inject(CustomRecipesService);
+  private readonly router = inject(Router);
 
   /** The route parameter, bound by `withComponentInputBinding`. */
   readonly id = input<string>();
@@ -193,17 +198,33 @@ export class CocktailDetailPage {
     return loaded?.fileName === this.photoFileName() ? loaded?.url : undefined;
   });
   protected readonly photoBusy = signal(false);
+  /** True while the user is asked to confirm that the recipe is deleted. */
+  protected readonly confirmingDelete = signal(false);
   /** A message about the last attempt to take a photo, or undefined. */
   protected readonly photoMessage = signal<string | undefined>(undefined);
 
   constructor() {
-    addIcons({ add, alarm, camera, cart, checkmarkCircle, heart, heartOutline, remove, shareOutline, timerOutline });
+    addIcons({
+      add,
+      alarm,
+      camera,
+      cart,
+      checkmarkCircle,
+      createOutline,
+      heart,
+      heartOutline,
+      remove,
+      shareOutline,
+      timerOutline,
+      trashOutline,
+    });
     // A timer belongs to the cocktail on screen. It is stopped when the page is left or another
     // cocktail is opened, so there is no vibration or stale time for a recipe the user no longer sees.
     effect(() => {
       this.id();
       this.timer.cancel();
       this.servings.set(1);
+      this.confirmingDelete.set(false);
       this.shareMessage.set(undefined);
     });
     inject(DestroyRef).onDestroy(() => this.timer.cancel());
@@ -307,6 +328,18 @@ export class CocktailDetailPage {
     const lines: RecipeLine[] = this.rows().map((row) => ({ name: row.name, amount: row.amount, optional: row.optional }));
     const text = recipeText(cocktail.name, this.servings(), lines, cocktail.instructions);
     this.shareMessage.set(SHARE_MESSAGES[await this.share.shareText(cocktail.name, text)]);
+  }
+
+  /** Deletes a recipe of the user, with its favourite, note, count and photo reference. */
+  protected async deleteRecipe(): Promise<void> {
+    const cocktail = this.cocktail();
+    if (!cocktail?.custom) {
+      return;
+    }
+    this.timer.cancel();
+    await this.recipes.remove(cocktail.id);
+    await this.userState.forgetCocktail(cocktail.id).catch(() => undefined);
+    await this.router.navigate(['/tabs/cocktails'], { replaceUrl: true });
   }
 
   protected toggleFavourite(): void {

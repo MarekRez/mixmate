@@ -1,0 +1,208 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/cocktails" text="Back"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ id() === undefined ? 'New recipe' : 'Edit recipe' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (notEditable()) {
+    <div class="ion-padding" data-testid="not-editable">
+      <p>This recipe was not found, or it is not one of your own recipes.</p>
+      <ion-button routerLink="/tabs/cocktails" size="large">Back to the cocktails</ion-button>
+    </div>
+  } @else if (loaded()) {
+    <form class="form ion-padding" (submit)="$event.preventDefault()" novalidate>
+      <ion-input
+        class="name"
+        data-testid="name"
+        label="Name"
+        label-placement="stacked"
+        fill="outline"
+        placeholder="For example: Garden Spritz"
+        [maxlength]="maxName"
+        [value]="name()"
+        (ionInput)="setName($event)"
+      ></ion-input>
+
+      <h2 class="title">Method</h2>
+      <ion-segment class="methods" data-testid="method" aria-label="Preparation method" [value]="method()" (ionChange)="setMethod($event)">
+        @for (item of methods; track item) {
+          <ion-segment-button [value]="item" [attr.data-testid]="'method-' + item">{{ item }}</ion-segment-button>
+        }
+      </ion-segment>
+
+      <h2 class="title">Ingredients</h2>
+      <p class="hint">Amounts are for one drink. Choose "top up" or "as needed" when there is no exact amount.</p>
+      @for (line of lines(); track $index; let i = $index) {
+        <div class="line" [attr.data-testid]="'line-' + i">
+          <label class="field-label" [for]="'ingredient-' + i">Ingredient {{ i + 1 }}</label>
+          <select
+            class="field"
+            [id]="'ingredient-' + i"
+            [attr.data-testid]="'line-ingredient-' + i"
+            (change)="changeLine(i, { ingredientId: read($event) })"
+          >
+            <option value="" [selected]="line.ingredientId === ''">Choose...</option>
+            @for (group of options(); track group.category) {
+              <optgroup [label]="group.label">
+                @for (ingredient of group.ingredients; track ingredient.id) {
+                  <option [value]="ingredient.id" [selected]="ingredient.id === line.ingredientId">
+                    {{ ingredient.name }}
+                  </option>
+                }
+              </optgroup>
+            }
+          </select>
+          <div class="amount-row">
+            @if (needsAmount(line.unit)) {
+              <div class="amount">
+                <label class="field-label" [for]="'amount-' + i">Amount</label>
+                <input
+                  class="field"
+                  type="text"
+                  inputmode="decimal"
+                  [id]="'amount-' + i"
+                  [attr.data-testid]="'line-amount-' + i"
+                  [value]="line.amount"
+                  (input)="changeLine(i, { amount: read($event) })"
+                />
+              </div>
+            }
+            <div class="unit">
+              <label class="field-label" [for]="'unit-' + i">Unit</label>
+              <select
+                class="field"
+                [id]="'unit-' + i"
+                [attr.data-testid]="'line-unit-' + i"
+                (change)="changeLine(i, { unit: read($event) })"
+              >
+                @for (unit of units; track unit) {
+                  <option [value]="unit" [selected]="unit === line.unit">{{ unit }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="line-actions">
+            <label class="check">
+              <input
+                type="checkbox"
+                [attr.data-testid]="'line-optional-' + i"
+                [checked]="line.optional"
+                (change)="changeLine(i, { optional: !line.optional })"
+              />
+              Optional (for example a garnish)
+            </label>
+            <ion-button
+              fill="clear"
+              color="danger"
+              class="icon-button"
+              [attr.data-testid]="'line-remove-' + i"
+              [attr.aria-label]="'Remove ingredient ' + (i + 1)"
+              (click)="removeLine(i)"
+            >
+              <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      }
+      <ion-button data-testid="add-line" fill="outline" expand="block" size="large" [disabled]="lines().length >= maxLines" (click)="addLine()">
+        <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+        Add an ingredient
+      </ion-button>
+
+      @if (showNewIngredient()) {
+        <div class="new-ingredient" data-testid="new-ingredient">
+          <h3 class="subtitle">Your own ingredient</h3>
+          <ion-input
+            data-testid="new-ingredient-name"
+            label="Name"
+            label-placement="stacked"
+            fill="outline"
+            placeholder="For example: Elderflower syrup"
+            [maxlength]="maxName"
+            [value]="newName()"
+            (ionInput)="setNewName($event)"
+          ></ion-input>
+          <label class="field-label" for="new-category">Category</label>
+          <select
+            id="new-category"
+            class="field"
+            data-testid="new-ingredient-category"
+            (change)="setNewCategory(read($event))"
+          >
+            @for (category of categories; track category.id) {
+              <option [value]="category.id" [selected]="category.id === newCategory()">{{ category.label }}</option>
+            }
+          </select>
+          <ion-input
+            data-testid="new-ingredient-abv"
+            label="Alcohol in % (leave empty if none)"
+            label-placement="stacked"
+            fill="outline"
+            inputmode="decimal"
+            [value]="newAbv()"
+            (ionInput)="setNewAbv($event)"
+          ></ion-input>
+          @if (newIngredientError(); as message) {
+            <p class="error" role="alert" data-testid="new-ingredient-error">{{ message }}</p>
+          }
+          <ion-button data-testid="new-ingredient-add" expand="block" size="large" (click)="addNewIngredient()">
+            Add this ingredient
+          </ion-button>
+          <ion-button fill="clear" expand="block" size="large" (click)="showNewIngredient.set(false)">Cancel</ion-button>
+        </div>
+      } @else {
+        <ion-button data-testid="new-ingredient-toggle" fill="clear" expand="block" size="large" (click)="showNewIngredient.set(true)">
+          <ion-icon slot="start" name="add-circle-outline" aria-hidden="true"></ion-icon>
+          Ingredient not in the list? Add your own
+        </ion-button>
+      }
+
+      <h2 class="title">Steps</h2>
+      @for (step of steps(); track $index; let i = $index) {
+        <div class="step">
+          <ion-textarea
+            [attr.data-testid]="'step-' + i"
+            [label]="'Step ' + (i + 1)"
+            label-placement="stacked"
+            fill="outline"
+            [autoGrow]="true"
+            [rows]="2"
+            [maxlength]="maxStep"
+            [value]="step"
+            (ionInput)="changeStep(i, read($event))"
+          ></ion-textarea>
+          <ion-button
+            fill="clear"
+            color="danger"
+            class="icon-button"
+            [attr.data-testid]="'step-remove-' + i"
+            [attr.aria-label]="'Remove step ' + (i + 1)"
+            (click)="removeStep(i)"
+          >
+            <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+          </ion-button>
+        </div>
+      }
+      <ion-button data-testid="add-step" fill="outline" expand="block" size="large" [disabled]="steps().length >= maxSteps" (click)="addStep()">
+        <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>
+        Add a step
+      </ion-button>
+
+      @if (errors().length > 0) {
+        <ul class="errors" role="alert" data-testid="errors">
+          @for (message of errors(); track message) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      }
+
+      <ion-button data-testid="save" expand="block" size="large" [disabled]="saving()" (click)="save()">
+        {{ id() === undefined ? 'Save the recipe' : 'Save the changes' }}
+      </ion-button>
+    </form>
+  }
+</ion-content>

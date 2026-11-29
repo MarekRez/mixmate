@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="A cocktail glass">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b2a5a"/>
+      <stop offset="1" stop-color="#b5446e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+    <path d="M230 90h180l-90 110z"/>
+    <path d="M320 200v85"/>
+    <path d="M265 288h110"/>
+  </g>
+  <path d="M252 108h136l-68 83z" fill="#ffd166" opacity="0.85"/>
+  <circle cx="395" cy="92" r="16" fill="#8ac926"/>
+</svg>

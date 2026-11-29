@@ -15,7 +15,12 @@
 
     <div class="intro ion-padding">
       <h1 class="name" data-testid="name">{{ cocktail.name }}</h1>
-      <p class="method" data-testid="method">{{ cocktail.method }}</p>
+      <p class="method" data-testid="method">
+        {{ cocktail.method }}
+        @if (cocktail.custom) {
+          <span class="mine" data-testid="mine">My recipe</span>
+        }
+      </p>
       @if (strengthText(); as strengthLine) {
         <p class="strength" data-testid="strength">{{ strengthLine }}</p>
       }
@@ -216,6 +221,39 @@
             [value]="note()"
             (ionBlur)="saveNote($event)"
           ></ion-textarea>
+        </div>
+      </section>
+    }
+
+    @if (cocktail.custom && loaded()) {
+      <section data-testid="own-recipe">
+        <h2 class="section-title">Your recipe</h2>
+        <div class="ion-padding">
+          <ion-button
+            data-testid="edit-recipe"
+            expand="block"
+            size="large"
+            fill="outline"
+            [routerLink]="['/recipe', cocktail.id, 'edit']"
+          >
+            <ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon>
+            Edit the recipe
+          </ion-button>
+          @if (confirmingDelete()) {
+            <p class="delete-text">Delete this recipe, with your notes and photo of it? This cannot be undone.</p>
+            <ion-button data-testid="delete-confirm" expand="block" size="large" color="danger" (click)="deleteRecipe()">
+              <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+              Yes, delete the recipe
+            </ion-button>
+            <ion-button data-testid="delete-cancel" expand="block" size="large" fill="outline" (click)="confirmingDelete.set(false)">
+              Cancel
+            </ion-button>
+          } @else {
+            <ion-button data-testid="delete-recipe" expand="block" size="large" fill="outline" color="danger" (click)="confirmingDelete.set(true)">
+              <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+              Delete the recipe
+            </ion-button>
+          }
         </div>
       </section>
     }

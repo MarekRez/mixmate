@@ -22,6 +22,7 @@
         "files": [
           "/assets/data/**",
           "/assets/images/cocktails/**",
+          "/assets/images/custom-cocktail.svg",
           "/assets/icon/**"
         ]
       }

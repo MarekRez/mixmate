@@ -2,8 +2,11 @@
   <ion-toolbar>
     <ion-title>Cocktails</ion-title>
     @if (loaded()) {
-      <span slot="end" class="count" data-testid="count" aria-live="polite">{{ cocktails().length }} cocktails</span>
+      <span slot="end" class="count" data-testid="count" aria-live="polite">{{ cocktails().length }} {{ cocktails().length === 1 ? 'cocktail' : 'cocktails' }}</span>
     }
+    <ion-button slot="end" fill="clear" class="icon-button" routerLink="/recipe/new" aria-label="Write a new recipe" data-testid="new-recipe">
+      <ion-icon slot="icon-only" name="add" aria-hidden="true"></ion-icon>
+    </ion-button>
   </ion-toolbar>
   <ion-toolbar>
     <ion-searchbar
@@ -27,7 +30,7 @@
   </ion-toolbar>
   <ion-toolbar>
     <div class="filters" role="group" aria-label="More filters">
-      @for (filter of filters; track filter.id) {
+      @for (filter of filters(); track filter.id) {
         <ion-chip
           class="filter"
           role="button"

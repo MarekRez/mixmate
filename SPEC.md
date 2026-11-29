@@ -90,7 +90,7 @@ The following are intentionally not part of version 1:
 |---|---|
 | User accounts and login | They would require a backend and do not help the core use case. |
 | Cloud synchronisation | Data stays on one device. A server is not needed to validate the idea. A manual backup file is available (see "Added after the submission"). |
-| Adding or editing your own recipes | This keeps the data model and the UI simple. |
+| Sharing recipes with other users, a community catalogue | Recipes that the user writes stay on the device (see "Added after the submission"). They can be moved with the backup file. |
 | AI-generated recipes, chatbot | Higher complexity and cost, and the recipes could be unreliable. |
 | Recognising bottles, labels or barcodes with the camera | Not needed for the core use case. The camera is only used for photos of drinks. |
 | Social features (profiles, comments, ratings) | MixMate is a personal tool. A recipe or the shopping list can be shared as text with the share sheet of the phone. |
@@ -246,3 +246,4 @@ After the school part was finished, the author asked for more useful features. T
 - a personal shopping list, "Buy next" tips, ready-made bars, cocktail of the day and "Surprise me";
 - the number of drinks (amounts scale), units (ml and oz, ml, oz), an estimate of the strength, own notes, "I made this", similar cocktails and sharing a recipe;
 - settings (theme, keep the screen on while the timer runs), a backup file and restore, delete my data, and the photo credits.
+- the author's own recipes: write, edit and delete a cocktail (name, method, ingredients with amounts, steps), with ingredients of their own when the list has none. They work like the bundled cocktails (matching, search, favourites, notes, strength, backup).

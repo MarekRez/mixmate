@@ -3,6 +3,7 @@ import { Preferences } from '@capacitor/preferences';
 import { MadeEntry, UserBackupData } from '../models/user-state';
 import { dayKey } from './cocktail-insights';
 import { CocktailService } from './cocktail.service';
+import { CustomRecipesService } from './custom-recipes.service';
 import { IngredientService } from './ingredient.service';
 
 const INGREDIENTS_KEY = 'availableIngredientIds';
@@ -86,6 +87,7 @@ function toMadeMap(raw: unknown, isKnown: (id: string) => boolean): Record<strin
 export class UserStateService {
   private readonly ingredientService = inject(IngredientService);
   private readonly cocktailService = inject(CocktailService);
+  private readonly customRecipes = inject(CustomRecipesService);
 
   private readonly availableIds = signal<string[]>([]);
   private readonly favouriteIds = signal<string[]>([]);
@@ -183,6 +185,25 @@ export class UserStateService {
     await this.save(PHOTOS_KEY, this.photos());
   }
 
+  /** The user deleted a recipe of their own: its favourite, note, count and photo reference go with it. */
+  async forgetCocktail(cocktailId: string): Promise<void> {
+    await this.ready;
+    const without = <T>(record: Record<string, T>): Record<string, T> => {
+      const { [cocktailId]: _removed, ...others } = record;
+      return others;
+    };
+    this.favouriteIds.update((ids) => ids.filter((id) => id !== cocktailId));
+    this.notes.update(without);
+    this.made.update(without);
+    this.photos.update(without);
+    await Promise.all([
+      this.save(FAVOURITES_KEY, this.favouriteIds()),
+      this.save(NOTES_KEY, this.notes()),
+      this.save(MADE_KEY, this.made()),
+      this.save(PHOTOS_KEY, this.photos()),
+    ]);
+  }
+
   /** The data for a backup file. Photo files stay on the device, so they are not part of it. */
   backupData(): UserBackupData {
     return {
@@ -208,6 +229,8 @@ export class UserStateService {
   }
 
   private async load(): Promise<void> {
+    // The recipes of the user are cocktails too, so their ids are known before the stored ids are checked.
+    await this.customRecipes.ready;
     const [ingredients, favourites, shopping, notes, made, photos] = await Promise.all([
       readJson(INGREDIENTS_KEY),
       readJson(FAVOURITES_KEY),

@@ -22,6 +22,7 @@ import { copyOutline, downloadOutline, folderOpenOutline, trashOutline } from 'i
 import { ThemeMode, UnitMode } from '../../core/models/settings';
 import { BackupService } from '../../core/services/backup.service';
 import { CocktailService } from '../../core/services/cocktail.service';
+import { CustomRecipesService } from '../../core/services/custom-recipes.service';
 import { dayKey } from '../../core/services/cocktail-insights';
 import { downloadText } from '../../core/services/file-download';
 import { IngredientService } from '../../core/services/ingredient.service';
@@ -61,6 +62,7 @@ export class SettingsPage {
   private readonly backup = inject(BackupService);
   private readonly share = inject(ShareService);
   private readonly userState = inject(UserStateService);
+  private readonly recipes = inject(CustomRecipesService);
   protected readonly cocktailCount = inject(CocktailService).cocktails().length;
   protected readonly ingredientCount = inject(IngredientService).search().length;
 
@@ -130,8 +132,12 @@ export class SettingsPage {
 
   protected async resetData(): Promise<void> {
     this.confirmingReset.set(false);
+    await this.recipes.clear();
     await this.userState.resetAll();
-    this.message.set({ text: 'Your ingredients, favourites, shopping list and notes were deleted.', error: false });
+    this.message.set({
+      text: 'Your ingredients, favourites, shopping list, notes and own recipes were deleted.',
+      error: false,
+    });
   }
 
   private async restore(text: string): Promise<void> {

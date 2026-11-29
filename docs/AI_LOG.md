@@ -1046,3 +1046,21 @@ No code or data changed.
 **Findings and open items:**
 - The permission system denied `rm` again. The 8 image files of the cocktails removed in step 14 (`caipirinha`, `kir`, `kir-royale`, `rusty-nail`, `rossini`, `bellini`, `negroni-sbagliato`, `kalimotxo`, all `.jpg` in `src/assets/images/cocktails/`) and the helper script `scripts/patch-docs-once.cjs` still have to be deleted by the author. Until the images are gone, the test "has no image file in the folder that no cocktail uses" fails.
 - Not done on purpose, as a big decision for the author: adding and editing the author's own recipes (SPEC "Out of scope"), which needs a new data model, a form, and own ingredients.
+
+---
+
+## 2026-11-29 - Own recipes (step 21)
+
+**Tool:** Claude Code (Claude Sonnet 5.5), directly, without the implementer/verifier pipeline (the rules were relaxed, see the entry above).
+
+**Request (translated):** the author answered the open question: "I want adding my own recipes."
+
+**Output (details in `DESIGN.md`, section 17):** `custom-recipes.ts` (pure rules and cleaning), `CustomRecipesService` (storage in Preferences), the merge in `CocktailService` and `IngredientService`, `UserStateService.forgetCocktail`, backup and "Delete my data" including the recipes, the form page `features/recipe-form/` (routes `recipe/new` and `recipe/:id/edit`), the "+" button and "My recipes" chip on Cocktails, the "My recipe" tag, edit and delete on the detail, the placeholder image `custom-cocktail.svg` (also in the service worker config). `SPEC.md`: the out-of-scope row was replaced by "sharing recipes with other users" and a bullet was added to "Added after the submission" (the author asked for this feature). `DESIGN.md` step 21 and section 17, `docs/BACKLOG.md` US-8.7.
+
+**Checks by the assistant:** about 60 new unit tests (rules, cleaning, storage and restart, merge with the matcher, backup round trip, form, detail, list, settings). Lint and build are green. A headed browser check on the iPhone 15 profile (WebKit): wrote a recipe with an own ingredient, saved it, saw it on the detail with the strength and ounces, in the list with the filter "My recipes", reloaded (it stays), opened the edit form (filled). Pixel 7 profile (system Chrome, because the Chromium of Playwright is not installed): dark theme, the error list, and all controls at 48 px or more.
+
+**Findings:**
+- The count in the title row said "1 cocktails". Fixed ("1 cocktail").
+- The iOS look of Ionic ignores `fill="outline"`, so the text fields got a border of their own for iOS only.
+- A bundled ingredient "Elderflower syrup" already exists, so the tests use "Rhubarb syrup" as the own ingredient.
+- The 8 orphan images and `scripts/patch-docs-once.cjs` are still waiting for the author to delete them.

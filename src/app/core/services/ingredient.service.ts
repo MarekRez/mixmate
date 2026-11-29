@@ -1,7 +1,8 @@
-import { Service, signal } from '@angular/core';
+import { Service, computed, inject } from '@angular/core';
 import ingredientsJson from '../../../assets/data/ingredients.json';
 import { Ingredient, IngredientCategory } from '../models/ingredient';
 import { normalizeText } from '../text';
+import { CustomRecipesService } from './custom-recipes.service';
 
 export interface IngredientGroup {
   category: IngredientCategory;
@@ -20,13 +21,19 @@ const CATEGORY_ORDER: readonly IngredientCategory[] = [
   'other',
 ];
 
-/** Reads the bundled ingredient data (DESIGN.md, section 8). Components never load the JSON themselves. */
+const BUNDLED = ingredientsJson as Ingredient[];
+
+/**
+ * Reads the bundled ingredient data and adds the ingredients the user created for recipes of their own
+ * (DESIGN.md, sections 8 and 17). Components never load the JSON themselves.
+ */
 @Service()
 export class IngredientService {
-  private readonly allIngredients = signal(ingredientsJson as Ingredient[]);
+  private readonly customRecipes = inject(CustomRecipesService);
+  private readonly allIngredients = computed(() => [...BUNDLED, ...this.customRecipes.ingredients()]);
 
   /** All ingredients, staples included. */
-  readonly ingredients = this.allIngredients.asReadonly();
+  readonly ingredients = this.allIngredients;
 
   getById(id: string): Ingredient | undefined {
     return this.allIngredients().find((ingredient) => ingredient.id === id);

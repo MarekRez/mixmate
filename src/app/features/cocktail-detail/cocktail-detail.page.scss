@@ -216,3 +216,18 @@ ion-back-button {
   font-size: 1.0625rem;
   font-weight: 600;
 }
+
+.mine {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--ion-color-primary-contrast);
+  background: var(--ion-color-primary-shade);
+}
+
+.delete-text {
+  margin: 16px 0 8px;
+}

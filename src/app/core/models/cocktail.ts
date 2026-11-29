@@ -22,4 +22,6 @@ export interface Cocktail {
   instructions: string[];
   /** If omitted: shake 15 s, stir 30 s, otherwise no timer. */
   preparationTimeSeconds?: number;
+  /** True for a recipe the user wrote. It is stored on the device and uses a placeholder image. */
+  custom?: boolean;
 }

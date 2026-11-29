@@ -48,3 +48,10 @@ ion-searchbar ::ng-deep {
   font-size: 0.875rem;
   color: var(--ion-color-medium-shade);
 }
+
+.icon-button {
+  min-width: 48px;
+  min-height: 48px;
+  --padding-start: 0;
+  --padding-end: 0;
+}

@@ -18,4 +18,6 @@ export interface Ingredient {
   staple?: boolean;
   /** Alcohol by volume in percent. Omitted for ingredients without alcohol. Used for the strength of a drink. */
   abv?: number;
+  /** True for an ingredient the user added in a recipe of their own. */
+  custom?: boolean;
 }

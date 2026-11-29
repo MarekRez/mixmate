@@ -25,6 +25,17 @@
   text-transform: capitalize;
 }
 
+.mine {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--ion-color-primary-contrast);
+  background: var(--ion-color-primary-shade);
+}
+
 .availability {
   margin: 8px 0 0;
   font-weight: 600;

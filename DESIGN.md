@@ -50,6 +50,7 @@ The app uses an Ionic tab bar with four tabs. The cocktail detail opens over the
 | `/tabs/cocktails` | Cocktails | 4.3, 4.4 |
 | `/tabs/favourites` | Favourites | 6.2 |
 | `/cocktail/:id` | Cocktail detail | 4.1, 4.2, 5.1, 5.2, 6.1, 7.1 |
+| `/recipe/new`, `/recipe/:id/edit` | Form to write or edit an own recipe | extra (section 17) |
 | `/settings` | Settings (units, theme, backup, delete my data) | extra (section 16) |
 | `/credits` | Photo credits | extra (section 16) |
 
@@ -292,6 +293,7 @@ Notes:
 | Notes | Capacitor Preferences, key `cocktailNotes` | JSON object, cocktail ID → text |
 | Made it | Capacitor Preferences, key `cocktailMade` | JSON object, cocktail ID → `{count, last}` |
 | Settings | Capacitor Preferences, key `settings` | JSON object |
+| Own recipes | Capacitor Preferences, keys `customCocktails` and `customIngredients` | JSON arrays of `Cocktail` and `Ingredient` objects (`custom: true`) |
 | Photo references | Capacitor Preferences, key `cocktailPhotos` | JSON object, cocktail ID → file name |
 | Photo files | Capacitor Filesystem, `Directory.Data`, folder `photos/` | `<cocktail-id>-<timestamp>.jpeg` |
 
@@ -448,6 +450,7 @@ Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run i
 | 18 | Discover: cocktail of the day, "Surprise me", ready-made bars for a new user, "Buy next" tips (the ingredient that unlocks the most cocktails). | extra | `features/discover/` | done |
 | 19 | Detail: number of drinks (amounts scale), strength estimate, "I made this" count, own notes, share the recipe, similar cocktails. | extra | `features/cocktail-detail/` | done |
 | 20 | Settings page (units, theme with a manual dark mode, keep the screen awake), backup as a file or text and restore, delete my data. Photo credits page built from `docs/DATA_SOURCES.md` by `scripts/build-credits.mjs`. | extra | `features/settings/`, `features/credits/`, `core/services/`, `scripts/` | done |
+| 21 | Own recipes: model, storage, form, edit and delete, backup (section 17). | extra | `core/`, `features/recipe-form/`, `features/cocktails/`, `features/cocktail-detail/` | done |
 
 Rules for all steps:
 - Follow the structure in section 7 and the service interface in section 8. A step must not change a data model or a service interface from this document. If a step cannot be done as written, the agent records a deviation, and the author changes the design afterwards.
@@ -471,6 +474,28 @@ The school part (steps 1 to 14) is finished. The author then asked for more usef
 - **Credits:** the photo credits page lists author and licence of every photo, which the Creative Commons licences require. `credits.json` is generated from `docs/DATA_SOURCES.md` and a test checks that it is complete and up to date.
 
 Known approximations: the strength is an estimate (a top up counts as 60 ml, fruit as 0 ml). A backup restores ingredients, favourites, shopping list, notes, counts and settings, not photos. The Wake Lock needs a recent Safari (16.4 or newer).
+
+---
+
+## 17. Own recipes (after the school submission)
+
+The author asked for the feature that was out of scope: writing, editing and deleting own cocktails (step 21). It is local like everything else.
+
+**Model.** `Cocktail` and `Ingredient` got an optional `custom: true`. A recipe of the user has the same shape as a bundled one, so matching, search, strength, ounces, favourites, notes and the timer work without changes. Its `image` is the placeholder `assets/images/custom-cocktail.svg` (the user can still add a photo of the made drink on the detail). Every id of something the user made starts with `my-` (`my-garden-gin`, `my-rhubarb-syrup`), so it never clashes with the bundled data; a number is added when the id is taken.
+
+**Services.**
+- `CustomRecipesService` (new): only storage. `cocktails()`, `ingredients()`, `ready`, `save(cocktail, newIngredients)` (add or replace), `remove(id)`, `clear()`, `backupData()`, `restore(raw)`. An ingredient of the user that no recipe uses is removed automatically. It does not depend on the other services.
+- `CocktailService.cocktails()` and `IngredientService.ingredients()` are now computed: bundled data first, then the user's. The matcher, search and the pages did not change.
+- `UserStateService` waits for `CustomRecipesService.ready` before it checks stored ids, and has `forgetCocktail(id)` (favourite, note, count, photo reference of a deleted recipe).
+- `custom-recipes.ts` (pure functions, tested): `checkRecipe`, `checkIngredient`, `newCustomId`, `sanitizeCocktails`, `sanitizeIngredients`.
+
+**Rules of a recipe.** Name 1 to 60 characters and not used by another cocktail (ignoring case and accents); at least 2 ingredients, each once; a unit from the list (ml, tsp, dash, splash, piece, slice, wedge, twist, leaf, sprig need an amount above 0, "top up" and "as needed" have none); at least one ingredient that is required and not ice or water; 1 to 20 steps of at most 500 characters; at most 20 lines. At most 100 recipes and 100 own ingredients. A restored backup is cleaned with the same rules (unknown or broken parts are dropped).
+
+**Screens.** The Cocktails tab has a "+" button (`/recipe/new`) and a chip "My recipes" (only when one exists); a card and the detail show a "My recipe" tag. The form `RecipeFormPage`: name, method, ingredient lines (a native `<select>` grouped by category, because the phone shows its own picker; amount, unit, optional), "Ingredient not in the list? Add your own" (name, category, alcohol %; it is stored only when the recipe is saved and uses it), steps, errors in a list. The detail of an own recipe has "Edit the recipe" and "Delete the recipe" (with a confirmation). "Delete my data" in the settings deletes the recipes too.
+
+**Backup.** The backup file (version 1) has the optional keys `customCocktails` and `customIngredients`. A backup without them (made before) leaves the recipes alone; one with them replaces them. Recipes are restored before the favourites and notes, which may refer to them.
+
+**Known limits.** The user's photo files are not deleted from the device when a recipe is deleted (only the reference). There is no timer time per recipe (the default of the method is used). No import of a single recipe from text.
 
 ---
 

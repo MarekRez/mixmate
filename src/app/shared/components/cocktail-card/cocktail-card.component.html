@@ -5,7 +5,12 @@
     </div>
     <ion-card-content>
       <h3 class="name" data-testid="name">{{ cocktail().name }}</h3>
-      <p class="method" data-testid="method">{{ cocktail().method }}</p>
+      <p class="method" data-testid="method">
+        {{ cocktail().method }}
+        @if (cocktail().custom) {
+          <span class="mine" data-testid="mine">My recipe</span>
+        }
+      </p>
       @if (canMake() !== undefined) {
         <p class="availability" data-testid="availability" [attr.data-can-make]="canMake()">
           {{ canMake() ? 'Can make now' : 'Cannot make yet' }}

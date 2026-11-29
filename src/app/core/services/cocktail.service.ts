@@ -1,16 +1,23 @@
-import { Service, inject, signal } from '@angular/core';
+import { Service, computed, inject } from '@angular/core';
 import cocktailsJson from '../../../assets/data/cocktails.json';
 import { Cocktail, PreparationMethod } from '../models/cocktail';
 import { normalizeText } from '../text';
+import { CustomRecipesService } from './custom-recipes.service';
 import { IngredientService } from './ingredient.service';
 
-/** Reads the bundled cocktail data (DESIGN.md, section 8). Components never load the JSON themselves. */
+const BUNDLED = cocktailsJson as Cocktail[];
+
+/**
+ * Reads the bundled cocktail data and adds the recipes of the user after it (DESIGN.md, sections 8 and 17).
+ * Components never load the JSON themselves.
+ */
 @Service()
 export class CocktailService {
   private readonly ingredientService = inject(IngredientService);
-  private readonly allCocktails = signal(cocktailsJson as Cocktail[]);
+  private readonly customRecipes = inject(CustomRecipesService);
+  private readonly allCocktails = computed(() => [...BUNDLED, ...this.customRecipes.cocktails()]);
 
-  readonly cocktails = this.allCocktails.asReadonly();
+  readonly cocktails = this.allCocktails;
 
   getById(id: string): Cocktail | undefined {
     return this.allCocktails().find((cocktail) => cocktail.id === id);

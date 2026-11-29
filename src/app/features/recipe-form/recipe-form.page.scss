@@ -1,0 +1,140 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.title {
+  margin: 24px 0 4px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0 0 8px;
+  color: var(--ion-color-medium-shade);
+}
+
+.methods ion-segment-button {
+  min-height: 48px;
+  text-transform: capitalize;
+}
+
+:host-context(.md) .methods ion-segment-button {
+  min-width: 0;
+}
+
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--ion-color-step-150, #d9d9d9);
+  border-radius: 12px;
+}
+
+.field-label {
+  font-size: 0.875rem;
+  color: var(--ion-color-medium-shade);
+}
+
+// Native fields: the phone shows its own picker for a select, which is the easiest way to choose from a long list.
+.field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--ion-text-color, #000);
+  background: var(--ion-background-color, #fff);
+  border: 1px solid var(--ion-color-step-300, #b3b3b3);
+  border-radius: 8px;
+}
+
+.amount-row {
+  display: flex;
+  gap: 8px;
+
+  .amount,
+  .unit {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+}
+
+.line-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+
+  input {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.icon-button {
+  min-width: 48px;
+  min-height: 48px;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+.new-ingredient {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--ion-color-medium);
+  border-radius: 12px;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+
+  ion-textarea {
+    flex: 1;
+  }
+}
+
+.errors,
+.error {
+  margin: 8px 0;
+  color: var(--ion-color-danger-shade);
+  font-weight: 600;
+}
+
+.errors {
+  padding-left: 20px;
+}
+
+// The iOS look ignores fill="outline", so the text fields get a border of their own.
+// (Material draws its own outline.)
+:host-context(.ios) ion-input,
+:host-context(.ios) ion-textarea {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  border: 1px solid var(--ion-color-step-300, #b3b3b3);
+  border-radius: 8px;
+}

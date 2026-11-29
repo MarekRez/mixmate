@@ -139,3 +139,4 @@ The author asked for more useful features after the school part. Acceptance is b
 - **US-8.4 - Cook for several people:** the number of drinks scales the amounts; ml, oz or both; strength estimate.
 - **US-8.5 - Remember:** "I made this", own notes, share a recipe, similar cocktails.
 - **US-8.6 - Keep my data and my look:** backup and restore, delete my data, dark or light theme, screen stays on while the timer runs, photo credits.
+- **US-8.7 - Write my own recipes:** add, edit and delete a cocktail with my own ingredients; it works like the others and is part of the backup (`DESIGN.md`, section 17).
