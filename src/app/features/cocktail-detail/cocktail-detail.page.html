@@ -16,6 +16,9 @@
     <div class="intro ion-padding">
       <h1 class="name" data-testid="name">{{ cocktail.name }}</h1>
       <p class="method" data-testid="method">{{ cocktail.method }}</p>
+      @if (strengthText(); as strengthLine) {
+        <p class="strength" data-testid="strength">{{ strengthLine }}</p>
+      }
       @if (loaded()) {
         <ion-button
           class="favourite"
@@ -34,7 +37,34 @@
 
     @if (loaded()) {
       <section data-testid="ingredients">
-        <h2 class="section-title">Ingredients</h2>
+        <div class="section-head">
+          <h2 class="section-title">Ingredients</h2>
+          <div class="servings" role="group" aria-label="Number of drinks">
+            <ion-button
+              fill="clear"
+              class="step"
+              data-testid="servings-less"
+              aria-label="Fewer drinks"
+              [disabled]="servings() <= 1"
+              (click)="changeServings(-1)"
+            >
+              <ion-icon slot="icon-only" name="remove" aria-hidden="true"></ion-icon>
+            </ion-button>
+            <span class="servings-value" data-testid="servings" aria-live="polite">
+              {{ servings() }} {{ servings() === 1 ? 'drink' : 'drinks' }}
+            </span>
+            <ion-button
+              fill="clear"
+              class="step"
+              data-testid="servings-more"
+              aria-label="More drinks"
+              [disabled]="servings() >= maxServings"
+              (click)="changeServings(1)"
+            >
+              <ion-icon slot="icon-only" name="add" aria-hidden="true"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
         <ion-list>
           @for (row of rows(); track row.id) {
             <ion-item
@@ -56,6 +86,27 @@
             </ion-item>
           }
         </ion-list>
+        @if (missingCount() > 0) {
+          <div class="ion-padding">
+            <ion-button
+              data-testid="add-missing"
+              expand="block"
+              size="large"
+              fill="outline"
+              [disabled]="allMissingListed()"
+              (click)="addMissingToList()"
+            >
+              <ion-icon slot="start" name="cart" aria-hidden="true"></ion-icon>
+              {{
+                allMissingListed()
+                  ? 'Missing ingredients are on the shopping list'
+                  : missingCount() === 1
+                    ? 'Add the missing ingredient to the shopping list'
+                    : 'Add ' + missingCount() + ' missing ingredients to the shopping list'
+              }}
+            </ion-button>
+          </div>
+        }
       </section>
     }
 
@@ -125,6 +176,65 @@
         }
       </ol>
     </section>
+
+    @if (loaded()) {
+      <section class="made" data-testid="made-section">
+        <h2 class="section-title">After you made it</h2>
+        <div class="ion-padding">
+          <ion-button data-testid="made-button" expand="block" size="large" (click)="markMade()">
+            <ion-icon slot="start" name="checkmark-circle" aria-hidden="true"></ion-icon>
+            I made this
+          </ion-button>
+          @if (made(); as entry) {
+            <p class="made-text" data-testid="made-text">
+              Made {{ entry.count === 1 ? 'once' : entry.count + ' times' }}, last time on {{ entry.last }}.
+            </p>
+          }
+          <ion-button data-testid="share-recipe" expand="block" size="large" fill="outline" (click)="shareRecipe()">
+            <ion-icon slot="start" name="share-outline" aria-hidden="true"></ion-icon>
+            Share the recipe
+          </ion-button>
+          @if (shareMessage(); as message) {
+            <p class="share-message" role="status" data-testid="share-message">{{ message }}</p>
+          }
+        </div>
+      </section>
+
+      <section class="notes" data-testid="notes-section">
+        <h2 class="section-title">My notes</h2>
+        <div class="ion-padding">
+          <ion-textarea
+            class="note"
+            data-testid="note"
+            label="My notes"
+            label-placement="stacked"
+            fill="outline"
+            placeholder="For example: less sugar, a different glass"
+            [autoGrow]="true"
+            [rows]="3"
+            [maxlength]="2000"
+            [value]="note()"
+            (ionBlur)="saveNote($event)"
+          ></ion-textarea>
+        </div>
+      </section>
+    }
+
+    @if (similar().length > 0) {
+      <section data-testid="similar">
+        <h2 class="section-title">You might also like</h2>
+        <ul class="similar-list">
+          @for (item of similar(); track item.id) {
+            <li>
+              <a class="similar-item" [routerLink]="['/cocktail', item.id]" [attr.data-testid]="'similar-' + item.id">
+                <span class="thumb"><img [ngSrc]="item.image" alt="" fill /></span>
+                <span class="similar-name">{{ item.name }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
 
     @if (loaded()) {
       <section class="photo" data-testid="photo-section">

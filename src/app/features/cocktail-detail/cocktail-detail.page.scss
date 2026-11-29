@@ -143,3 +143,76 @@ ion-back-button {
 .photo-button {
   margin: 0;
 }
+
+.strength {
+  margin: -8px 0 16px;
+  color: var(--ion-color-medium-shade);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 8px;
+}
+
+.servings {
+  display: flex;
+  align-items: center;
+}
+
+.servings-value {
+  min-width: 4.5rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+// Icon buttons are small by default. The touch target rule asks for 48 px (DESIGN.md, section 14).
+.step {
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.made-text,
+.share-message {
+  text-align: center;
+  color: var(--ion-color-medium-shade);
+}
+
+.similar-list {
+  margin: 0;
+  padding: 0 16px 16px;
+  list-style: none;
+}
+
+.similar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 8px;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.similar-name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
