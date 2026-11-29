@@ -2,33 +2,116 @@
   <ion-toolbar>
     <ion-title>Ingredients</ion-title>
   </ion-toolbar>
+  @if (view() === 'have') {
+    <ion-toolbar>
+      <ion-searchbar
+        placeholder="Search ingredients"
+        [debounce]="0"
+        (ionInput)="onSearch($event)"
+      ></ion-searchbar>
+    </ion-toolbar>
+  }
   <ion-toolbar>
-    <ion-searchbar
-      placeholder="Search ingredients"
-      [debounce]="0"
-      (ionInput)="onSearch($event)"
-    ></ion-searchbar>
+    <ion-segment
+      class="views"
+      aria-label="Show my ingredients or the shopping list"
+      [value]="view()"
+      (ionChange)="onView($event)"
+    >
+      <ion-segment-button value="have" data-testid="view-have">I have</ion-segment-button>
+      <ion-segment-button value="buy" data-testid="view-buy">
+        To buy @if (shoppingIds().size > 0) { ({{ shoppingIds().size }}) }
+      </ion-segment-button>
+    </ion-segment>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   @if (loaded()) {
-    @for (group of groups(); track group.category) {
-      <ion-list>
-        <ion-list-header>{{ categoryLabel(group.category) }}</ion-list-header>
-        @for (ingredient of group.ingredients; track ingredient.id) {
-          <ion-item>
-            <ion-toggle
-              justify="space-between"
-              [checked]="availableIds().has(ingredient.id)"
-              (ionChange)="toggle(ingredient.id)"
-              >{{ ingredient.name }}</ion-toggle
-            >
-          </ion-item>
-        }
-      </ion-list>
-    } @empty {
-      <p class="no-results ion-padding" data-testid="no-results">No ingredient matches your search.</p>
+    @if (view() === 'have') {
+      @for (group of groups(); track group.category) {
+        <ion-list>
+          <ion-list-header>{{ categoryLabel(group.category) }}</ion-list-header>
+          @for (ingredient of group.ingredients; track ingredient.id) {
+            <ion-item>
+              <ion-toggle
+                justify="space-between"
+                [checked]="availableIds().has(ingredient.id)"
+                (ionChange)="toggle(ingredient.id)"
+                >{{ ingredient.name }}</ion-toggle
+              >
+              @if (!availableIds().has(ingredient.id)) {
+                <ion-button
+                  slot="end"
+                  fill="clear"
+                  class="cart"
+                  [attr.data-testid]="'cart-' + ingredient.id"
+                  [attr.aria-pressed]="shoppingIds().has(ingredient.id)"
+                  [attr.aria-label]="
+                    shoppingIds().has(ingredient.id)
+                      ? 'Remove ' + ingredient.name + ' from the shopping list'
+                      : 'Add ' + ingredient.name + ' to the shopping list'
+                  "
+                  (click)="toggleShopping(ingredient.id)"
+                >
+                  <ion-icon
+                    slot="icon-only"
+                    [name]="shoppingIds().has(ingredient.id) ? 'cart' : 'cart-outline'"
+                    aria-hidden="true"
+                  ></ion-icon>
+                </ion-button>
+              }
+            </ion-item>
+          }
+        </ion-list>
+      } @empty {
+        <p class="no-results ion-padding" data-testid="no-results">No ingredient matches your search.</p>
+      }
+    } @else {
+      @if (shoppingList().length === 0) {
+        <p class="no-results ion-padding" data-testid="shopping-empty">
+          Your shopping list is empty. Tap the cart next to an ingredient, or on Discover, to add it.
+        </p>
+      } @else {
+        <ion-list>
+          @for (ingredient of shoppingList(); track ingredient.id) {
+            <ion-item [attr.data-testid]="'shopping-' + ingredient.id">
+              <span class="shopping-name">{{ ingredient.name }}</span>
+              <ion-button
+                slot="end"
+                size="default"
+                class="action"
+                [attr.data-testid]="'bought-' + ingredient.id"
+                [attr.aria-label]="'I bought ' + ingredient.name"
+                (click)="bought(ingredient.id)"
+              >
+                <ion-icon slot="start" name="checkmark" aria-hidden="true"></ion-icon>
+                Got it
+              </ion-button>
+              <ion-button
+                slot="end"
+                size="default"
+                fill="clear"
+                class="action"
+                [attr.data-testid]="'remove-' + ingredient.id"
+                [attr.aria-label]="'Remove ' + ingredient.name + ' from the shopping list'"
+                (click)="toggleShopping(ingredient.id)"
+              >
+                <ion-icon slot="icon-only" name="close" aria-hidden="true"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+        <div class="ion-padding">
+          <ion-button data-testid="share-list" expand="block" size="large" fill="outline" (click)="shareList()">
+            <ion-icon slot="start" name="share-outline" aria-hidden="true"></ion-icon>
+            Share the list
+          </ion-button>
+          @if (shareMessage(); as message) {
+            <p class="share-message" role="status" data-testid="share-message">{{ message }}</p>
+          }
+        </div>
+      }
     }
   }
 </ion-content>

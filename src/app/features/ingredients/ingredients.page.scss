@@ -19,3 +19,25 @@ ion-searchbar ::ng-deep {
     min-height: 48px;
   }
 }
+
+.views ion-segment-button {
+  min-height: 48px;
+}
+
+.shopping-name {
+  font-size: 1.0625rem;
+}
+
+.share-message {
+  text-align: center;
+  color: var(--ion-color-medium-shade);
+}
+
+// Buttons of the default size are 36 px high, and a clear icon button is smaller. The touch target rule asks for 48 px (DESIGN.md, section 14).
+.cart,
+.action {
+  --padding-top: 14px;
+  --padding-bottom: 14px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+}
