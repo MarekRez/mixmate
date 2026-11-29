@@ -126,3 +126,16 @@ Break each story of the first vertical slice (E1-E4) into technical tasks, based
 - `CocktailMatcherService` with matching logic + unit tests
 - Discover page with the "Can make now" section
 - Cocktail card component
+
+---
+
+## E8 - Extras after the submission (done)
+
+The author asked for more useful features after the school part. Acceptance is by the unit tests and the browser check (see `DESIGN.md`, section 16).
+
+- **US-8.1 - Find faster:** search by ingredient and without accents, filters for what I can make, favourites and drinks without alcohol.
+- **US-8.2 - Plan a purchase:** a shopping list, and tips which ingredient unlocks the most cocktails.
+- **US-8.3 - Get started and be inspired:** ready-made bars, cocktail of the day, "Surprise me".
+- **US-8.4 - Cook for several people:** the number of drinks scales the amounts; ml, oz or both; strength estimate.
+- **US-8.5 - Remember:** "I made this", own notes, share a recipe, similar cocktails.
+- **US-8.6 - Keep my data and my look:** backup and restore, delete my data, dark or light theme, screen stays on while the timer runs, photo credits.

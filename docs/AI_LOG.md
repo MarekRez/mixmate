@@ -1023,3 +1023,26 @@ No code or data changed.
 **Decisions taken by the assistant (the author gave no answer, and then asked for autonomy):** the Blueberry Whiskey Sour uses a photo of a plain Whiskey Sour with egg white foam (there is no photo of the exact drink on Commons), and the test "every ingredient is required somewhere" has an explicit allow-list with `coffee-bitters` (optional only).
 
 **Known open item:** the 8 image files of the removed cocktails (`caipirinha`, `kir`, `kir-royale`, `rusty-nail`, `rossini`, `bellini`, `negroni-sbagliato`, `kalimotxo`, all `.jpg` in `src/assets/images/cocktails/`) could not be deleted, because the permission system denied `rm` and `git rm`. The test "has no image file that no cocktail uses" fails until the author deletes them.
+
+---
+
+## 2026-11-29 - Extra features without the strict pipeline (steps 15 to 20)
+
+**Tool:** Claude Code (Claude Sonnet 5.5). No implementer/verifier run: after step 14 the author said that the project is finished from the school point of view, asked to relax the rules, to ask only about big feature decisions, and to add as many useful features as possible at the assistant's own judgement. One helper agent (`implementer`, Sonnet) did the data work for the non-alcoholic drinks in parallel, with photos and sources; its photos were looked at by the assistant.
+
+**Request (translated):** the author tested the app on Netlify on an iPhone and it works great. Now relax the rules, do not ask for input unless a big feature decision is needed, build more cool and useful features, and do not use the strict flow unless it is needed. "Do what you want."
+
+**Output (details in `DESIGN.md`, section 16):**
+- Data: `abv` on the alcoholic ingredients, six non-alcoholic cocktails with photos (Virgin Mojito, Shirley Temple, Roy Rogers, Arnold Palmer, Virgin Colada, Diabolo Menthe) and three new ingredients (ginger ale, iced tea, mint syrup).
+- Find: search ignores accents and finds a cocktail by ingredient; chips "Can make", "Favourites", "No alcohol"; count in the title row.
+- Plan: shopping list (cart buttons, "To buy" tab, "Add missing ingredients" on the detail, share as text), "Buy next" tips on Discover, ready-made bars, cocktail of the day, "Surprise me".
+- Cook: number of drinks with scaled amounts, units (ml and oz, ml, oz), strength estimate and standard drinks, the screen stays on while the timer runs, similar cocktails, share the recipe.
+- Remember: "I made this" count, own notes, backup file (save, copy, restore), "Delete my data".
+- Look and legal: dark, light or phone theme (Ionic class-based dark palette), photo credits page (author and licence of every photo) built from `docs/DATA_SOURCES.md` by `scripts/build-credits.mjs`, because the app is now on a public address (Netlify).
+- Documents: `DESIGN.md` (screens, services, persistence, steps 15 to 20, section 16), `SPEC.md` (three rows of the out-of-scope table and a section "Added after the submission", changed at the author's request), `docs/BACKLOG.md` (epic E8).
+
+**Checks by the assistant:** about 330 new unit tests (429 in total, all pass except the known orphan-image test), lint and build green, and a headed browser check on the iPhone 15 profile (WebKit) and the Pixel 7 profile (Chromium): Discover with a ready-made bar and the Buy-next tips, the detail with servings and the shopping button, Cocktails with the "No alcohol" chip, the shopping list, and the settings in the dark theme. Controls were measured at 48 px or more (two icon buttons had 47 px and were fixed).
+
+**Findings and open items:**
+- The permission system denied `rm` again. The 8 image files of the cocktails removed in step 14 (`caipirinha`, `kir`, `kir-royale`, `rusty-nail`, `rossini`, `bellini`, `negroni-sbagliato`, `kalimotxo`, all `.jpg` in `src/assets/images/cocktails/`) and the helper script `scripts/patch-docs-once.cjs` still have to be deleted by the author. Until the images are gone, the test "has no image file in the folder that no cocktail uses" fails.
+- Not done on purpose, as a big decision for the author: adding and editing the author's own recipes (SPEC "Out of scope"), which needs a new data model, a form, and own ingredients.

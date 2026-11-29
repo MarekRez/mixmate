@@ -89,12 +89,12 @@ The following are intentionally not part of version 1:
 | Not in version 1 | Reason |
 |---|---|
 | User accounts and login | They would require a backend and do not help the core use case. |
-| Cloud synchronisation or backup | Data stays on one device. A server is not needed to validate the idea. |
+| Cloud synchronisation | Data stays on one device. A server is not needed to validate the idea. A manual backup file is available (see "Added after the submission"). |
 | Adding or editing your own recipes | This keeps the data model and the UI simple. |
 | AI-generated recipes, chatbot | Higher complexity and cost, and the recipes could be unreliable. |
 | Recognising bottles, labels or barcodes with the camera | Not needed for the core use case. The camera is only used for photos of drinks. |
-| Social features (profiles, comments, ratings, sharing) | MixMate is a personal tool. |
-| Shopping, price comparison, payments | The app only names the missing ingredient. It does not help buy it. |
+| Social features (profiles, comments, ratings) | MixMate is a personal tool. A recipe or the shopping list can be shared as text with the share sheet of the phone. |
+| Price comparison, payments, online shopping | The app has a personal shopping list, but it does not sell or compare anything. |
 | Push notifications | There is nothing to notify about outside the app. |
 | Shake detection with the accelerometer | It may be tried later as an experiment. |
 | Timer running in the background or with the screen locked | The timer is short (15-30 s), so the user keeps the app open. |
@@ -235,3 +235,14 @@ These criteria are the test plan. A feature is done when all its criteria are me
 **7.2 Keep photos**
 - Photos are still shown after the app is restarted, both in the Android app and in the iPhone web app.
 - Photos are stored only on the device.
+
+---
+
+## Added after the submission
+
+After the school part was finished, the author asked for more useful features. They are described in `DESIGN.md`, section 16. Each one works offline and on the device only:
+
+- search by ingredient and without accents, filters "Can make", "Favourites" and "No alcohol", six non-alcoholic cocktails;
+- a personal shopping list, "Buy next" tips, ready-made bars, cocktail of the day and "Surprise me";
+- the number of drinks (amounts scale), units (ml and oz, ml, oz), an estimate of the strength, own notes, "I made this", similar cocktails and sharing a recipe;
+- settings (theme, keep the screen on while the timer runs), a backup file and restore, delete my data, and the photo credits.

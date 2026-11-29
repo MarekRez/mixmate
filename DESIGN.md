@@ -50,6 +50,8 @@ The app uses an Ionic tab bar with four tabs. The cocktail detail opens over the
 | `/tabs/cocktails` | Cocktails | 4.3, 4.4 |
 | `/tabs/favourites` | Favourites | 6.2 |
 | `/cocktail/:id` | Cocktail detail | 4.1, 4.2, 5.1, 5.2, 6.1, 7.1 |
+| `/settings` | Settings (units, theme, backup, delete my data) | extra (section 16) |
+| `/credits` | Photo credits | extra (section 16) |
 
 ### 4.1 Discover
 - **Can make now** section.
@@ -259,10 +261,14 @@ State is exposed as read-only Angular signals. Methods change the state.
 | Service | State (read-only) | Methods | Features |
 |---|---|---|---|
 | `IngredientService` | all ingredients (`ingredients()`, staples included) | `getById(id)`; `search(query)` returns non-staple ingredients whose name contains the query; `listByCategory(query?)` returns `IngredientGroup[]` (`{category, ingredients}`) of non-staple ingredients in the SPEC category order, optionally filtered by the same name query, and leaves out empty groups | 1.2, 2.1, 2.4 |
-| `CocktailService` | all cocktails (`cocktails()`) | `getById(id)`; `search(query?, method?)` filters by name (case-insensitive) and by preparation method, and returns the whole catalogue when both are empty | 1.1, 4.3, 4.4 |
+| `CocktailService` | all cocktails (`cocktails()`) | `getById(id)`; `search(query?, method?)` filters by name or by the name of an ingredient (ignoring case and accents, name matches first) and by preparation method, and returns the whole catalogue when both are empty | 1.1, 4.3, 4.4 |
 | `CocktailMatcherService` | `matches()`: one `CocktailMatch` per cocktail, in catalogue order. `canMake()` and `missingOne()`: the matches with status `can-make` and `missing-one`, each sorted by cocktail name A to Z. All three are recalculated automatically when the available ingredients change. | `getMatch(cocktailId)` returns the match of one cocktail, or `undefined` for an unknown id. The matching rule is **not** a method of this service: it is the standalone pure function `matchCocktail(cocktail, availableIds, stapleIds)` in `core/services/cocktail-matcher.ts` (section 6), and the service only calls it. | 3.1, 3.2, 4.2 |
-| `UserStateService` | `availableIngredientIds()`, `favouriteCocktailIds()`, `cocktailPhotos()`; `ready`, a `Promise<void>` that resolves when the stored values are loaded; and `loaded()`, a read-only signal that is `false` until then and `true` afterwards | `toggleIngredient(id)`, `toggleFavourite(id)` and `setPhoto(cocktailId, fileName \| null)` (`null` removes the reference). All three are `async` and return `Promise<void>`, because they save to Preferences. | 2.2, 2.3, 6.1, 6.2, 7.2 |
+| `UserStateService` | `availableIngredientIds()`, `favouriteCocktailIds()`, `shoppingListIds()`, `cocktailNotes()`, `cocktailMade()`, `cocktailPhotos()`; `ready`, a `Promise<void>` that resolves when the stored values are loaded; and `loaded()`, a read-only signal that is `false` until then and `true` afterwards | `toggleIngredient(id)`, `toggleFavourite(id)` and `setPhoto(cocktailId, fileName \| null)` (`null` removes the reference). Also `toggleShopping`, `addToShopping`, `markBought`, `addAvailable`, `setNote`, `markMade`, `backupData()`, `restore(raw)` and `resetAll()` (section 16). All three are `async` and return `Promise<void>`, because they save to Preferences. | 2.2, 2.3, 6.1, 6.2, 7.2 |
 | `PreparationTimerService` | remaining seconds (or none if no timer is running), and `cocktailId()`, the cocktail the running timer belongs to (so the detail page shows a timer only for the cocktail on screen) | start for a cocktail; cancel | 5.1, 5.2 |
+| `SettingsService` | `settings()`: `units` (`both`, `ml`, `oz`), `theme` (`system`, `light`, `dark`), `keepAwake` | `update(change)`, `restore(raw)`. Saved in Preferences, key `settings`. | extra |
+| `BackupService` | none | `createBackup()` returns the text of a versioned JSON file, `restoreBackup(text)` replaces the data and settings (nothing changes when the text is not a backup) | extra |
+| `ShareService` | none | `shareText(title, text)` uses the share sheet or the clipboard, `copyText(text)` | extra |
+| `ScreenWakeLockService`, `ThemeService` | none | keep the screen on while the timer runs; switch the dark palette by class | extra |
 | `CameraService` | none | take a photo for a cocktail (returns the file name, or nothing if the user cancelled; if the camera permission is denied it rejects with an error, so that the screen can show a message); get a displayable URL for a photo file | 7.1, 7.2 |
 
 Notes:
@@ -282,6 +288,10 @@ Notes:
 | Recipes, ingredients | bundled JSON in `assets/data/` | see section 5 |
 | Available ingredients | Capacitor Preferences, key `availableIngredientIds` | JSON array of IDs |
 | Favourites | Capacitor Preferences, key `favouriteCocktailIds` | JSON array of IDs |
+| Shopping list | Capacitor Preferences, key `shoppingListIds` | JSON array of ingredient IDs |
+| Notes | Capacitor Preferences, key `cocktailNotes` | JSON object, cocktail ID → text |
+| Made it | Capacitor Preferences, key `cocktailMade` | JSON object, cocktail ID → `{count, last}` |
+| Settings | Capacitor Preferences, key `settings` | JSON object |
 | Photo references | Capacitor Preferences, key `cocktailPhotos` | JSON object, cocktail ID → file name |
 | Photo files | Capacitor Filesystem, `Directory.Data`, folder `photos/` | `<cocktail-id>-<timestamp>.jpeg` |
 
@@ -432,6 +442,12 @@ Each step is **one run of the pipeline**: `/implement DESIGN.md <step>`. A run i
 | 12 | Show every amount in ml also in US fluid ounces on the cocktail detail page, as in the dataset rules in section 5 (a pure formatting function with tests, one decimal place, other units unchanged). | 4.1 | `features/cocktail-detail/` | done |
 | 13 | Extend the catalogue: about 30 more cocktails (so about 60 in total) with the ingredients they need and their images, with a focus on European cocktails, as in the dataset rules in section 5. The data tests are extended with the new data (for example the table of ml amounts in `format-amount.spec.ts`), and `docs/DATA_SOURCES.md` records the recipe and image sources. | 1.1, 1.2 | `assets/data/`, `assets/images/cocktails/`, `core/data/`, `features/cocktail-detail/` (tests only), `docs/DATA_SOURCES.md` | done |
 | 14 | Change the catalogue to the author's taste. Remove the ingredients cachaça, crème de cassis and Drambuie together with the cocktails that need them (Caipirinha, Kir, Kir Royale, Rusty Nail), and also remove Bellini, Rossini, Negroni Sbagliato and Kalimotxo. Ingredients that no cocktail uses any more are removed too. Rename the ingredient coffee liqueur to Kahlúa (id `kahlua`, used by Black Russian, White Russian and the Espresso Martini). Add the ingredients egg white and vanilla syrup (and blueberry or other fruit as the new drinks need). Change the Espresso Martini to the author's recipe: vodka, Kahlúa, vanilla syrup and espresso, with coffee bitters as an optional ingredient. Add fruit-forward cocktails, with egg white where the drink has it, for example a Blueberry Whiskey Sour and similar well-documented fruit sours and fruit drinks. Images, tests and `docs/DATA_SOURCES.md` follow the data. | 1.1, 1.2 | `assets/data/`, `assets/images/cocktails/`, `core/data/`, `features/cocktail-detail/` (tests only), `docs/DATA_SOURCES.md` | done |
+| 15 | Alcohol by volume (`abv`) on the alcoholic ingredients, six non-alcoholic cocktails with photos (Virgin Mojito, Shirley Temple, Roy Rogers, Arnold Palmer, Virgin Colada, Diabolo Menthe). | extra | `assets/`, `core/data/` | done |
+| 16 | Search ignores accents and also finds a cocktail by the name of an ingredient. Cocktails page: chips "Can make", "Favourites", "No alcohol" and a count. | extra | `core/services/`, `features/cocktails/` | done |
+| 17 | Shopping list (Ingredients tab "To buy", the cart buttons, "Add missing to the list" on the detail), share as text. | extra | `core/services/`, `features/ingredients/`, `features/cocktail-detail/` | done |
+| 18 | Discover: cocktail of the day, "Surprise me", ready-made bars for a new user, "Buy next" tips (the ingredient that unlocks the most cocktails). | extra | `features/discover/` | done |
+| 19 | Detail: number of drinks (amounts scale), strength estimate, "I made this" count, own notes, share the recipe, similar cocktails. | extra | `features/cocktail-detail/` | done |
+| 20 | Settings page (units, theme with a manual dark mode, keep the screen awake), backup as a file or text and restore, delete my data. Photo credits page built from `docs/DATA_SOURCES.md` by `scripts/build-credits.mjs`. | extra | `features/settings/`, `features/credits/`, `core/services/`, `scripts/` | done |
 
 Rules for all steps:
 - Follow the structure in section 7 and the service interface in section 8. A step must not change a data model or a service interface from this document. If a step cannot be done as written, the agent records a deviation, and the author changes the design afterwards.
@@ -440,6 +456,21 @@ Rules for all steps:
 - If a step needs a decision about the direction of the implementation that this document does not make, the agent records it as an open question in its report instead of choosing silently. The orchestrator then asks the author.
 - Steps 5 to 10 add screens, so they must follow the UI/UX rules in `agents/claude.md` (large touch targets, mobile layout) and use Ionic components.
 - **Touch targets:** every button and other tappable control is at least 48 px high, and this is checked in the screen check by measuring the element in the browser (for example with `eval`). Do not rely on a CSS property by name: `ion-button` ignores `--min-height` (the Discover button had 36 px although the code said 48 px). Use what works, for example the `--padding-top` and `--padding-bottom` properties or the `size` attribute, and check the result.
+
+---
+
+## 16. Extra features (after the school submission)
+
+The school part (steps 1 to 14) is finished. The author then asked for more useful features without the strict pipeline, so steps 15 to 20 were built directly, with unit tests and a browser check on the iPhone and Android profiles. They are all local (no backend), work offline, and keep the 48 px touch target rule. `SPEC.md` has a short section "Added after the submission".
+
+- **Find:** search by name, by ingredient and without accents; filters "Can make", "Favourites", "No alcohol"; count.
+- **Plan:** shopping list with a cart button, "Buy next" tips on Discover (a pure function `suggestPurchases` over the matches that miss one ingredient), ready-made bars (`bar-presets.ts`), cocktail of the day (same drink all day) and "Surprise me".
+- **Cook:** the number of drinks (1 to 12) scales the amounts, the units can be ml and oz, ml only or oz only, the strength is estimated by `estimateStrength` (alcohol of the required ingredients, diluted by the method: shake x1.25, stir x1.2, build x1.1, blend x1.3, standard drink = 10 g), the screen stays on while the timer runs (Screen Wake Lock API, nothing on a browser without it).
+- **Remember:** "I made this" count with the last day, own notes per cocktail, backup of all of this as a versioned JSON file (`{app: "mixmate", version: 1, data}`, photos not included) that can be saved, copied and restored, and "Delete my data" (photos stay).
+- **Look:** theme system, light or dark (Ionic class-based dark palette, `ion-palette-dark` on `html`).
+- **Credits:** the photo credits page lists author and licence of every photo, which the Creative Commons licences require. `credits.json` is generated from `docs/DATA_SOURCES.md` and a test checks that it is complete and up to date.
+
+Known approximations: the strength is an estimate (a top up counts as 60 ml, fruit as 0 ml). A backup restores ingredients, favourites, shopping list, notes, counts and settings, not photos. The Wake Lock needs a recent Safari (16.4 or newer).
 
 ---
 
