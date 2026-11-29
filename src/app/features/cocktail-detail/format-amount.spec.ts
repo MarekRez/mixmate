@@ -99,3 +99,34 @@ describe('formatAmount', () => {
     });
   });
 });
+
+describe('formatAmount with servings and units', () => {
+  const dash = (amount: number): RecipeIngredient => ({ ingredientId: 'x', amount, unit: 'dash' });
+
+  it('multiplies the amount by the number of servings', () => {
+    expect(formatAmount(ml(30), { servings: 2 })).toBe('60 ml (2 oz)');
+    expect(formatAmount(ml(45), { servings: 4 })).toBe('180 ml (6.1 oz)');
+    expect(formatAmount(ml(7.5), { servings: 3 })).toBe('22.5 ml (0.8 oz)');
+    expect(formatAmount(dash(2), { servings: 3 })).toBe('6 dash');
+  });
+
+  it('does not change a recipe for one serving', () => {
+    expect(formatAmount(ml(30), { servings: 1 })).toBe(formatAmount(ml(30)));
+  });
+
+  it('keeps an ingredient without an amount as it is, for any number of servings', () => {
+    expect(formatAmount({ ingredientId: 'x', unit: 'top up' }, { servings: 4 })).toBe('top up');
+  });
+
+  it('shows only ml or only ounces when asked', () => {
+    expect(formatAmount(ml(30), { units: 'ml' })).toBe('30 ml');
+    expect(formatAmount(ml(30), { units: 'oz' })).toBe('1 oz');
+    expect(formatAmount(ml(45), { units: 'oz', servings: 2 })).toBe('3 oz');
+    expect(formatAmount(ml(30), { units: 'both' })).toBe('30 ml (1 oz)');
+  });
+
+  it('never converts other units', () => {
+    expect(formatAmount(dash(2), { units: 'oz' })).toBe('2 dash');
+    expect(formatAmount({ ingredientId: 'x', amount: 1, unit: 'slice' }, { units: 'ml' })).toBe('1 slice');
+  });
+});

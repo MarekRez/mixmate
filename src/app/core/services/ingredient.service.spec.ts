@@ -82,6 +82,12 @@ describe('IngredientService', () => {
       expect(service.search('verm').map((i) => i.id)).toContain('sweet-vermouth');
     });
 
+    it('ignores accents', () => {
+      expect(service.search('kahlua').map((i) => i.id)).toEqual(['kahlua']);
+      expect(service.search('Kahlúa').map((i) => i.id)).toEqual(['kahlua']);
+      expect(service.search('creme').map((i) => i.id)).toContain('creme-de-mure');
+    });
+
     it('ignores surrounding whitespace', () => {
       expect(service.search('  gin  ')).toEqual(service.search('gin'));
     });

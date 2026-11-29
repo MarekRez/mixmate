@@ -64,6 +64,39 @@ describe('CocktailService', () => {
       expect(service.search('negroni', 'shake')).toEqual([]);
     });
 
+    it('also finds cocktails by the name of an ingredient', () => {
+      const ids = service.search('campari').map((c) => c.id);
+
+      expect(ids).toEqual(expect.arrayContaining(['negroni', 'americano', 'boulevardier']));
+      for (const id of ids) {
+        const cocktail = service.getById(id);
+        const campariIn = cocktail?.ingredients.some((item) => item.ingredientId === 'campari');
+        expect(campariIn || cocktail?.name.toLowerCase().includes('campari'), id).toBe(true);
+      }
+    });
+
+    it('lists name matches before ingredient matches', () => {
+      const ids = service.search('gin').map((c) => c.id);
+      const firstNameMiss = ids.findIndex((id) => !service.getById(id)?.name.toLowerCase().includes('gin'));
+      const lastNameHit = ids.map((id) => !!service.getById(id)?.name.toLowerCase().includes('gin')).lastIndexOf(true);
+
+      expect(ids.length).toBeGreaterThan(5);
+      expect(firstNameMiss).toBeGreaterThan(lastNameHit);
+    });
+
+    it('ignores accents in the query and in the names', () => {
+      expect(service.search('pina').map((c) => c.id)).toContain('pina-colada');
+      expect(service.search('Piña').map((c) => c.id)).toContain('pina-colada');
+      expect(service.search('kahlua').map((c) => c.id)).toContain('espresso-martini');
+    });
+
+    it('applies the method filter to ingredient matches too', () => {
+      const result = service.search('gin', 'stir');
+
+      expect(result.length).toBeGreaterThan(0);
+      expect(result.every((c) => c.method === 'stir')).toBe(true);
+    });
+
     it('shows the whole catalogue again when the filter is cleared', () => {
       expect(service.search('', undefined)).toEqual(dataset);
       expect(service.search('', null)).toEqual(dataset);

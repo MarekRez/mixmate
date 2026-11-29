@@ -1,6 +1,7 @@
 import { Service, signal } from '@angular/core';
 import ingredientsJson from '../../../assets/data/ingredients.json';
 import { Ingredient, IngredientCategory } from '../models/ingredient';
+import { normalizeText } from '../text';
 
 export interface IngredientGroup {
   category: IngredientCategory;
@@ -32,14 +33,14 @@ export class IngredientService {
   }
 
   /**
-   * Non-staple ingredients whose name contains the query (case-insensitive).
+   * Non-staple ingredients whose name contains the query (ignoring case and accents).
    * Staples are never listed, because the user does not have to mark them (feature 1.2).
    */
   search(query = ''): Ingredient[] {
-    const needle = query.trim().toLowerCase();
+    const needle = normalizeText(query);
 
     return this.allIngredients().filter(
-      (ingredient) => !ingredient.staple && ingredient.name.toLowerCase().includes(needle),
+      (ingredient) => !ingredient.staple && normalizeText(ingredient.name).includes(needle),
     );
   }
 
