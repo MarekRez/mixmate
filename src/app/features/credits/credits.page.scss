@@ -1,0 +1,30 @@
+.intro {
+  margin: 0;
+  color: var(--ion-color-medium-shade);
+}
+
+.credits {
+  margin: 0;
+  padding: 0 16px 24px;
+  list-style: none;
+}
+
+.credit {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ion-border-color, rgba(0, 0, 0, 0.12));
+}
+
+.credit-link {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ion-color-primary-shade);
+}
+
+.credit-text {
+  font-size: 0.875rem;
+  color: var(--ion-color-medium-shade);
+}

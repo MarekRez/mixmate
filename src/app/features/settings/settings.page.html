@@ -1,0 +1,133 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/discover" text="Back"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Settings</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-list>
+    <ion-list-header>Amounts</ion-list-header>
+    <div class="setting">
+      <ion-segment
+        data-testid="units"
+        aria-label="Units for amounts"
+        [value]="settings().units"
+        (ionChange)="setUnits($event)"
+      >
+        <ion-segment-button value="both" data-testid="units-both">ml and oz</ion-segment-button>
+        <ion-segment-button value="ml" data-testid="units-ml">ml</ion-segment-button>
+        <ion-segment-button value="oz" data-testid="units-oz">oz</ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <ion-list-header>Colours</ion-list-header>
+    <div class="setting">
+      <ion-segment
+        data-testid="theme"
+        aria-label="Colour theme"
+        [value]="settings().theme"
+        (ionChange)="setTheme($event)"
+      >
+        <ion-segment-button value="system" data-testid="theme-system">Phone</ion-segment-button>
+        <ion-segment-button value="light" data-testid="theme-light">Light</ion-segment-button>
+        <ion-segment-button value="dark" data-testid="theme-dark">Dark</ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <ion-list-header>Timer</ion-list-header>
+    <ion-item>
+      <ion-toggle
+        data-testid="keep-awake"
+        justify="space-between"
+        [checked]="settings().keepAwake"
+        (ionChange)="setKeepAwake($event)"
+        >Keep the screen on while the timer runs</ion-toggle
+      >
+    </ion-item>
+  </ion-list>
+
+  <section class="block">
+    <h2 class="block-title">Backup</h2>
+    <p class="hint">
+      Your data stays on this phone. If you clear the data of the browser, it is lost, so keep a backup. Photos are not
+      part of the backup.
+    </p>
+    <ion-button data-testid="download-backup" expand="block" size="large" (click)="downloadBackup()">
+      <ion-icon slot="start" name="download-outline" aria-hidden="true"></ion-icon>
+      Save a backup file
+    </ion-button>
+    <ion-button data-testid="copy-backup" expand="block" size="large" fill="outline" (click)="copyBackup()">
+      <ion-icon slot="start" name="copy-outline" aria-hidden="true"></ion-icon>
+      Copy the backup as text
+    </ion-button>
+
+    <h3 class="block-subtitle">Restore</h3>
+    <label class="file-button" for="backup-file">
+      <ion-icon name="folder-open-outline" aria-hidden="true"></ion-icon>
+      Restore from a file
+    </label>
+    <input
+      id="backup-file"
+      class="file-input"
+      data-testid="backup-file"
+      type="file"
+      accept="application/json,.json"
+      (change)="onFile($event)"
+    />
+    <ion-textarea
+      class="pasted"
+      data-testid="backup-text"
+      label="Or paste the backup text here"
+      label-placement="stacked"
+      fill="outline"
+      [rows]="3"
+      (ionInput)="onPasted($event)"
+    ></ion-textarea>
+    <ion-button
+      data-testid="restore-text"
+      expand="block"
+      size="large"
+      fill="outline"
+      [disabled]="pastedText().trim() === ''"
+      (click)="restorePasted()"
+    >
+      Restore from the text
+    </ion-button>
+    @if (message(); as info) {
+      <p class="message" [class.error]="info.error" role="status" data-testid="message">{{ info.text }}</p>
+    }
+  </section>
+
+  <section class="block">
+    <h2 class="block-title">Delete my data</h2>
+    @if (confirmingReset()) {
+      <p class="hint">Delete your ingredients, favourites, shopping list and notes? This cannot be undone.</p>
+      <ion-button data-testid="reset-confirm" expand="block" size="large" color="danger" (click)="resetData()">
+        <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+        Yes, delete
+      </ion-button>
+      <ion-button data-testid="reset-cancel" expand="block" size="large" fill="outline" (click)="confirmingReset.set(false)">
+        Cancel
+      </ion-button>
+    } @else {
+      <ion-button data-testid="reset" expand="block" size="large" fill="outline" color="danger" (click)="confirmingReset.set(true)">
+        <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+        Delete my data
+      </ion-button>
+    }
+  </section>
+
+  <section class="block">
+    <h2 class="block-title">About MixMate</h2>
+    <p class="hint" data-testid="about">
+      {{ cocktailCount }} cocktails and {{ ingredientCount }} ingredients. Works offline. Your data never leaves your
+      phone.
+    </p>
+    <ion-button routerLink="/credits" data-testid="credits-link" expand="block" size="large" fill="outline">
+      Photo credits
+    </ion-button>
+  </section>
+</ion-content>

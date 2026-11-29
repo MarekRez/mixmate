@@ -10,4 +10,12 @@ export const routes: Routes = [
     path: 'cocktail/:id',
     loadComponent: () => import('./features/cocktail-detail/cocktail-detail.page').then((m) => m.CocktailDetailPage),
   },
+  {
+    path: 'settings',
+    loadComponent: () => import('./features/settings/settings.page').then((m) => m.SettingsPage),
+  },
+  {
+    path: 'credits',
+    loadComponent: () => import('./features/credits/credits.page').then((m) => m.CreditsPage),
+  },
 ];

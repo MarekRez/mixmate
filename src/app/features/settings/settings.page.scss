@@ -1,0 +1,63 @@
+.setting {
+  padding: 0 16px 8px;
+}
+
+ion-segment-button {
+  min-height: 48px;
+}
+
+.block {
+  padding: 8px 16px 16px;
+}
+
+.block-title {
+  margin: 16px 0 4px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.block-subtitle {
+  margin: 20px 0 8px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--ion-color-medium-shade);
+}
+
+.message {
+  text-align: center;
+  font-weight: 600;
+
+  &.error {
+    color: var(--ion-color-danger-shade);
+  }
+}
+
+.pasted {
+  margin: 12px 0;
+}
+
+// The real file input is hidden and its label looks like a button, so it can be styled and measured as one.
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.file-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--ion-color-primary);
+  border-radius: 8px;
+  color: var(--ion-color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,0 +1,23 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/settings" text="Back"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Photo credits</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <p class="intro ion-padding">
+    The photos of the drinks come from Wikimedia Commons and are used under Creative Commons licences. Tap a drink to
+    open the page of its photo.
+  </p>
+  <ul class="credits" data-testid="credits">
+    @for (credit of credits; track credit.file) {
+      <li class="credit" [attr.data-testid]="'credit-' + credit.file">
+        <a [href]="credit.url" target="_blank" rel="noopener noreferrer" class="credit-link">{{ credit.cocktail }}</a>
+        <span class="credit-text">Photo: {{ credit.author }}, {{ credit.licence }}</span>
+      </li>
+    }
+  </ul>
+</ion-content>
