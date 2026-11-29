@@ -1,6 +1,9 @@
 <ion-header>
   <ion-toolbar>
     <ion-title>Cocktails</ion-title>
+    @if (loaded()) {
+      <span slot="end" class="count" data-testid="count" aria-live="polite">{{ cocktails().length }} cocktails</span>
+    }
   </ion-toolbar>
   <ion-toolbar>
     <ion-searchbar
@@ -38,9 +41,6 @@
           (keydown.space)="toggleFilter(filter.id); $event.preventDefault()"
           >{{ filter.label }}</ion-chip
         >
-      }
-      @if (loaded()) {
-        <span class="count" data-testid="count" aria-live="polite">{{ cocktails().length }} cocktails</span>
       }
     </div>
   </ion-toolbar>
